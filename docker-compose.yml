@@ -27,9 +27,17 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik
+      # Apex + domain cadangan melayani konten; www dialihkan permanen ke apex
+      # supaya tidak ada dua URL untuk konten yang sama.
       - traefik.http.routers.portofolio.entrypoints=web
-      - traefik.http.routers.portofolio.rule=Host(`alvnvnc.site`) || Host(`www.alvnvnc.site`) || Host(`portofolio.pavernor.tech`)
+      - traefik.http.routers.portofolio.rule=Host(`alvnvnc.site`) || Host(`portofolio.pavernor.tech`)
       - traefik.http.services.portofolio.loadbalancer.server.port=4782
+      - traefik.http.routers.portofolio-www.entrypoints=web
+      - traefik.http.routers.portofolio-www.rule=Host(`www.alvnvnc.site`)
+      - traefik.http.routers.portofolio-www.middlewares=portofolio-www-redirect
+      - traefik.http.middlewares.portofolio-www-redirect.redirectregex.regex=^https?://www\.alvnvnc\.site/(.*)
+      - traefik.http.middlewares.portofolio-www-redirect.redirectregex.replacement=https://alvnvnc.site/$${1}
+      - traefik.http.middlewares.portofolio-www-redirect.redirectregex.permanent=true
     networks:
       - traefik
 

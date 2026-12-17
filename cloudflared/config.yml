@@ -1,7 +1,28 @@
+# Tunnel "portofolio-prod-20260611" (bede2f17) untuk alvnvnc.site.
+#
+# Di VPS tuca file ini dipasang di /home/alvn/.cloudflared-alvnvnc/config.yml
+# dan dijalankan oleh systemd user unit cloudflared-alvnvnc.service.
+# Profil ini sengaja terpisah dari /home/alvn/.cloudflared/ (tunnel "pavernor")
+# agar restart salah satu tidak memutus yang lain.
+#
+# Di mesin lokal, file ini hanya dokumentasi — kredensial dan cert.pem tidak
+# ikut di-commit.
 tunnel: bede2f17-29d8-47f3-9607-fbb25e021649
-credentials-file: /etc/cloudflared/bede2f17-29d8-47f3-9607-fbb25e021649.json
+credentials-file: /home/alvn/.cloudflared-alvnvnc/bede2f17-29d8-47f3-9607-fbb25e021649.json
+no-autoupdate: true
+metrics: 127.0.0.1:20242
 
 ingress:
-  - hostname: alvnvnc.site
-    service: http://portofolio-web:4782
+  - hostname: "alvnvnc.site"
+    service: http://127.0.0.1:80
+    originRequest:
+      connectTimeout: 30s
+      noTLSVerify: false
+      httpHostHeader: "alvnvnc.site"
+  - hostname: "www.alvnvnc.site"
+    service: http://127.0.0.1:80
+    originRequest:
+      connectTimeout: 30s
+      noTLSVerify: false
+      httpHostHeader: "www.alvnvnc.site"
   - service: http_status:404

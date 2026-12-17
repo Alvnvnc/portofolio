@@ -1,24 +1,38 @@
+# Deploy portofolio di VPS tuca (43.228.214.64).
+#
+# Publik lewat Traefik (127.0.0.1:80) <- dua Cloudflare Tunnel yang sudah ada
+# di host ini:
+#   - alvnvnc.site              : tunnel "portofolio-prod-20260611" (bede2f17),
+#                                 profil /home/alvn/.cloudflared-alvnvnc/
+#   - portofolio.pavernor.tech  : tunnel "pavernor" (7afc71db), wildcard
+#                                 *.pavernor.tech -> Traefik
+#
+# Container TIDAK membuka port ke host. Satu-satunya jalan masuk adalah
+# Traefik lewat network "traefik". Tunnel sengaja dijalankan sebagai systemd
+# user unit di host (cloudflared-alvnvnc.service / cloudflared-pavernor.service),
+# bukan sebagai container compose, supaya restart situs tidak memutus tunnel
+# yang dipakai situs lain.
 services:
   portofolio-web:
     build:
       context: .
       dockerfile: Dockerfile
+    image: portofolio-web:local
     container_name: portofolio-web
     restart: unless-stopped
-    ports:
-      - "4782:4782"
     environment:
       - PORT=4782
       - HOST=0.0.0.0
       - NODE_ENV=production
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.portofolio.entrypoints=web
+      - traefik.http.routers.portofolio.rule=Host(`alvnvnc.site`) || Host(`www.alvnvnc.site`) || Host(`portofolio.pavernor.tech`)
+      - traefik.http.services.portofolio.loadbalancer.server.port=4782
+    networks:
+      - traefik
 
-  portofolio-tunnel:
-    image: cloudflare/cloudflared:latest
-    container_name: portofolio-tunnel
-    restart: unless-stopped
-    command: tunnel --config /etc/cloudflared/config.yml run
-    volumes:
-      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
-      - ./cloudflared/bede2f17-29d8-47f3-9607-fbb25e021649.json:/etc/cloudflared/bede2f17-29d8-47f3-9607-fbb25e021649.json:ro
-    depends_on:
-      - portofolio-web
+networks:
+  traefik:
+    external: true

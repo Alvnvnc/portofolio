@@ -6,7 +6,7 @@ Personal engineering portfolio and case-study repository for **Alvin Vincent Osw
 
 - **Framework:** SvelteKit 5 + TypeScript (`strict: true`) + `@sveltejs/adapter-node`
 - **Styling:** Tailwind CSS v4 + custom Tamed Blueprint-Editorial (`#F7F7F5` / `#1E3A5F` / `#002FA7`) design tokens
-- **3D Visuals:** Lazy-loaded Three.js WebGL2 procedural topology pipeline (Ortho Scene FBO + 128×128 Ping-Pong Trail FBO + Ordered 8×8 Bayer Dither shader) with `prefers-reduced-motion` SVG fallback
+- **3D Visuals:** Dependency-free WebGL2 procedural topology engine (`src/lib/webgl/topology-engine.ts`, lazy-loaded): ortho scene FBO + 128×128 ping-pong cursor-trail FBO + ordered 8×8 Bayer halftone composite, with `prefers-reduced-motion` / no-WebGL2 SVG fallback
 
 ## Routes
 

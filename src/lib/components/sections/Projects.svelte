@@ -1,95 +1,140 @@
 <script lang="ts">
-	import { projects, sectionMeta } from '$lib/data/portfolio';
-	import type { ProjectStatus } from '$lib/types';
+	import { audienceLenses, projects } from '$lib/data/portfolio';
+	import type { AudienceLens, Project } from '$lib/types';
 	import SectionHead from '$lib/components/ui/SectionHead.svelte';
 	import ProjectDiagram from '$lib/components/sections/ProjectDiagram.svelte';
 	import { reveal } from '$lib/utils/motion';
-	import { services } from '$lib/data/portfolio';
 
-	const meta = sectionMeta.find((s) => s.id === 'projects')!;
+	let { lens = 'all' }: { lens?: AudienceLens } = $props();
 
-	const statusLabel: Record<ProjectStatus, string> = {
-		live: 'live in production',
-		'field-test': 'field test',
-		archived: 'archived'
-	};
+	let viewBySlug = $state<Record<string, 'preview' | 'diagram'>>({});
+
+	const orderedProjects = $derived.by(() => {
+		const order = audienceLenses.find((l) => l.id === lens)?.projectOrder ?? [];
+		const rank = new Map(order.map((s, idx) => [s, idx]));
+		return [...projects].sort((a, b) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99));
+	});
+
+	const flagshipProjects = $derived(orderedProjects.filter((p) => p.tier === 'flagship').slice(0, 3));
+	const secondaryProjects = $derived(orderedProjects.filter((p) => p.tier !== 'flagship'));
+
+	function activeVisual(project: Project): 'preview' | 'diagram' {
+		const pinned = viewBySlug[project.slug];
+		if (pinned) return pinned;
+		return project.screenshots?.length ? 'preview' : 'diagram';
+	}
 </script>
 
-<section id="projects" class="section">
+<section id="work" class="section">
 	<div class="sheet">
-		<div use:reveal={0} data-reveal="mask">
+		<div class="head-row">
 			<SectionHead
-				index={meta.index}
-				label={meta.label}
-				title={meta.title}
-				note={meta.note}
-				accent="production"
+				index="01"
+				label="Selected Work"
+				title="Production systems & architecture"
+				note="Three flagship platforms ordered for your selected role focus, backed by live deployments, audit logs, and measurable telemetry."
 			/>
+			<a class="all-link mono" href="/work">View all {projects.length} systems →</a>
 		</div>
 
-		<div class="projects mt-12">
-			{#each projects as project, i (project.id)}
-				<article class="project" class:flip={i % 2 === 1} use:reveal={40} data-reveal>
-					<div class="head">
-						<span class="code mono">{project.code.toLowerCase()}</span>
-						<span class="kind mono">{project.classification}</span>
-						<span class="status" data-status={project.status}>
-							<i></i>{statusLabel[project.status]}
+		<div class="flagships">
+			{#each flagshipProjects as project, i (project.slug)}
+				<article class="card panel" use:reveal={i * 40} data-reveal>
+					<div class="card-meta">
+						<span class="mono code">{project.code} · {project.period}</span>
+						<span
+							class="badge"
+							class:badge--ok={project.status === 'live'}
+							class:badge--navy={project.status === 'research-archived'}
+							class:badge--warn={project.status === 'prototype'}
+						>
+							{project.statusLabel}
 						</span>
 					</div>
 
-					<h3 class="ptitle display">{project.title}</h3>
+					<div class="card-grid">
+						<div class="visual-pane">
+							{#if project.screenshots?.length && project.diagramKind}
+								<div class="pane-tabs" role="tablist" aria-label="{project.title} visual mode">
+									<button
+										type="button"
+										role="tab"
+										aria-selected={activeVisual(project) === 'preview'}
+										class="ptab mono"
+										class:active={activeVisual(project) === 'preview'}
+										onclick={() => (viewBySlug[project.slug] = 'preview')}
+									>
+										Production UI
+									</button>
+									<button
+										type="button"
+										role="tab"
+										aria-selected={activeVisual(project) === 'diagram'}
+										class="ptab mono"
+										class:active={activeVisual(project) === 'diagram'}
+										onclick={() => (viewBySlug[project.slug] = 'diagram')}
+									>
+										Architecture
+									</button>
+								</div>
+							{/if}
 
-					<div class="grid">
-						<figure class="plate">
-							<div class="frame">
-								<ProjectDiagram kind={project.id as 'pome' | 'portal' | 'lecsens'} />
+							<div class="plate">
+								{#if activeVisual(project) === 'preview' && project.screenshots?.[0]}
+									<img
+										src={project.screenshots[0].src}
+										alt={project.screenshots[0].alt}
+										width={project.screenshots[0].width}
+										height={project.screenshots[0].height}
+										loading="lazy"
+										decoding="async"
+									/>
+								{:else if project.diagramKind}
+									<div class="diag-pad">
+										<ProjectDiagram kind={project.diagramKind} />
+									</div>
+								{/if}
 							</div>
-							<figcaption class="mono">
-								plate {String(i + 1).padStart(2, '0')} — {project.id}, architecture
-							</figcaption>
-						</figure>
 
-						<div class="notes">
-							<p class="desc">{project.description}</p>
+							<p class="plate-cap mono">
+								{#if activeVisual(project) === 'preview' && project.screenshots?.[0]}
+									{project.screenshots[0].caption}
+								{:else}
+									System boundary diagram · {project.title}
+								{/if}
+							</p>
+						</div>
 
-							<dl>
-								<div class="note">
-									<dt class="mono">context</dt>
-									<dd>{project.problem}</dd>
-								</div>
-								<div class="note">
-									<dt class="mono">architecture</dt>
-									<dd>{project.architecture}</dd>
-								</div>
-								<div class="note">
-									<dt class="mono">decisions</dt>
-									<dd>
-										<ul class="decisions">
-											{#each project.keyDecisions as decision (decision)}
-												<li><span class="tick"></span>{decision}</li>
-											{/each}
-										</ul>
-									</dd>
-								</div>
+						<div class="info-pane">
+							<h3 class="ptitle">{project.title}</h3>
+							<p class="org mono">{project.role} · {project.organization}</p>
+							<p class="summary">{project.summary}</p>
+
+							<dl class="metrics">
+								{#each project.metrics.slice(0, 3) as m (m.label)}
+									<div>
+										<dt class="mono">{m.value}</dt>
+										<dd>{m.label}</dd>
+									</div>
+								{/each}
 							</dl>
 
-							<p class="tech mono">{project.techStack.join(' / ')}</p>
+							<p class="stack mono">{project.techStack.slice(0, 8).join(' · ')}</p>
 
-							<div class="links">
-								{#if project.links?.demo}
+							<div class="card-actions">
+								<a class="case-link" href="/work/{project.slug}">Read case study →</a>
+								{#if project.links?.live}
 									<a
-										class="text-action"
-										href={project.links.demo}
+										class="live-link mono"
+										href={project.links.live}
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										Open live system — {project.links.demo.replace('https://', '')}
+										Live: {project.links.live.replace('https://', '')} ↗
 									</a>
+								{:else if project.links?.liveNote}
+									<span class="live-note mono">{project.links.liveNote}</span>
 								{/if}
-								<p class="private mono">
-									Source is private — client contracts. Walkthrough available on a call.
-								</p>
 							</div>
 						</div>
 					</div>
@@ -97,46 +142,41 @@
 			{/each}
 		</div>
 
-		<div class="index mt-16" use:reveal={60} data-reveal>
-			<h3 class="kicker index-title">Index — everything on this page</h3>
-			<div class="index-scroll">
+		<div class="index-box panel">
+			<div class="index-head">
+				<h3 class="kicker">Additional systems & lab prototypes</h3>
+				<a class="mono link" href="/work">Full catalog →</a>
+			</div>
+			<div class="table-scroll">
 				<table>
-				<thead>
-					<tr>
-						<th scope="col">#</th>
-						<th scope="col">name</th>
-						<th scope="col">kind</th>
-						<th scope="col">year / status</th>
-						<th scope="col">link</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each projects as project, i (project.id)}
+					<thead>
 						<tr>
-							<td class="mono">{String(i + 1).padStart(2, '0')}</td>
-							<td class="cell-name">{project.title}</td>
-							<td class="mono">{project.classification}</td>
-							<td class="mono">{statusLabel[project.status]}</td>
-							<td>
-								{#if project.links?.demo}
-									<a class="index-link" href={project.links.demo} target="_blank" rel="noopener noreferrer"
-										>live ↗</a
-									>
-								{:else}
-									<span class="mono dim">private</span>
-								{/if}
-							</td>
+							<th scope="col">ID</th>
+							<th scope="col">System</th>
+							<th scope="col">Focus</th>
+							<th scope="col">Status</th>
+							<th scope="col">Link</th>
 						</tr>
-					{/each}
-					{#each services as service, i (service.id)}
-						<tr>
-							<td class="mono">{String(projects.length + i + 1).padStart(2, '0')}</td>
-							<td class="cell-name">{service.title}</td>
-							<td class="mono">{service.techStack.slice(0, 3).join(' / ')}</td>
-							<td class="mono">service</td>
-							<td><a class="index-link" href="/services/{service.id}">spec ↗</a></td>
-						</tr>
-					{/each}
+					</thead>
+					<tbody>
+						{#each secondaryProjects as item (item.slug)}
+							<tr>
+								<td class="mono dim">{item.code}</td>
+								<td class="tname">
+									<a class="link" href="/work/{item.slug}">{item.title}</a>
+									<span class="tsub">{item.subtitle}</span>
+								</td>
+								<td class="mono dim">{item.techStack.slice(0, 4).join(' / ')}</td>
+								<td class="mono">{item.statusLabel}</td>
+								<td class="mono">
+									{#if item.links?.live}
+										<a class="link" href={item.links.live} target="_blank" rel="noopener noreferrer">live ↗</a>
+									{:else}
+										<a class="link" href="/work/{item.slug}">notes →</a>
+									{/if}
+								</td>
+							</tr>
+						{/each}
 					</tbody>
 				</table>
 			</div>
@@ -145,272 +185,273 @@
 </section>
 
 <style>
-	.projects {
+	.head-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.all-link {
+		font-size: 0.8125rem;
+		color: var(--signal);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.flagships {
 		display: flex;
 		flex-direction: column;
-		gap: clamp(52px, 8vh, 96px);
+		gap: 28px;
+		margin-top: 32px;
 	}
 
-	.project {
-		background: var(--surface);
-		border: 2px solid var(--ink);
-		border-radius: 22px;
-		box-shadow: var(--shadow-lg);
-		padding: clamp(20px, 3vw, 34px);
+	.card {
+		padding: clamp(18px, 2.6vw, 28px);
 	}
 
-	.head {
+	.card-meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px 20px;
-		font-size: 0.6875rem;
-		color: var(--ink-3);
-	}
-
-	.status {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		padding: 4px 12px;
-		border: 2px solid var(--ink);
-		border-radius: 999px;
-		background: var(--surface);
-		color: var(--ink-2);
-	}
-
-	.status i {
-		width: 8px;
-		height: 8px;
-		border-radius: 999px;
-		background: var(--ink-3);
-	}
-
-	.status[data-status='live'] {
-		background: var(--yellow);
-		color: var(--ink);
-	}
-
-	.status[data-status='live'] i {
-		background: var(--blue);
-	}
-
-	.ptitle {
-		margin-top: 14px;
-		font-size: clamp(1.7rem, 4.4vw, 3rem);
-		color: var(--ink);
-		max-width: 30ch;
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 30px;
-		margin-top: 26px;
-	}
-
-	.plate {
-		margin: 0;
-	}
-
-	.frame {
-		background: var(--paper);
-		border: 2px solid var(--ink);
-		border-radius: 16px;
-		padding: 14px;
-		transform: rotate(-1.4deg);
-		transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
-	}
-
-	.flip .frame {
-		transform: rotate(1.4deg);
-	}
-
-	.frame:hover {
-		transform: rotate(0deg);
-	}
-
-	.index-title {
-		color: var(--ink-2);
-	}
-
-	.index-scroll {
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		margin-inline: -4px;
-		padding-inline: 4px;
-	}
-
-	.index table {
-		width: 100%;
-		margin-top: 14px;
-		border-collapse: collapse;
-		font-size: 0.8125rem;
-	}
-
-	.index th {
-		text-align: left;
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--ink-3);
-		padding: 0 10px 8px 0;
-		border-bottom: 2px solid var(--ink);
-	}
-
-	.index td {
-		padding: 10px 10px 10px 0;
-		border-bottom: 1px dashed #d4d4d8;
-		color: var(--ink-2);
-		vertical-align: baseline;
-	}
-
-	.cell-name {
-		font-weight: 560;
-		color: var(--ink) !important;
-	}
-
-	.index-link {
-		color: var(--ink);
-		text-decoration: none;
-		border-bottom: 2px solid var(--yellow);
-		white-space: nowrap;
-	}
-
-	.index-link:hover {
-		color: var(--blue);
-		border-color: var(--blue);
-	}
-
-	.dim {
-		color: var(--ink-3);
-	}
-
-	.index td:first-child,
-	.index th:first-child {
-		width: 46px;
-	}
-
-	.plate figcaption {
-		display: flex;
-		align-items: center;
+		justify-content: space-between;
 		gap: 10px;
-		margin-top: 12px;
-		font-size: 0.6875rem;
-		color: var(--ink-3);
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--line);
 	}
 
-	.desc {
-		font-size: 1.0625rem;
-		line-height: 1.6;
-		color: var(--ink-2);
-		max-width: 62ch;
-	}
-
-	dl {
-		margin-top: 26px;
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-	}
-
-	.note {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 6px;
-	}
-
-	.note dt {
-		font-size: 0.6875rem;
-		color: var(--ink-3);
-	}
-
-	.note dd {
-		font-size: 0.9375rem;
-		line-height: 1.62;
-		color: var(--ink-2);
-		max-width: 66ch;
-	}
-
-	.decisions {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-
-	.decisions li {
-		display: flex;
-		gap: 12px;
-	}
-
-	.tick {
-		width: 12px;
-		height: 8px;
-		margin-top: 8px;
-		flex: none;
-		border-radius: 2px;
-		background: var(--yellow);
-		border: 1.5px solid var(--ink);
-	}
-
-	.tech {
-		margin-top: 26px;
-		font-size: 0.6875rem;
-		color: var(--ink-3);
-	}
-
-	.links {
-		margin-top: 18px;
-	}
-
-	.text-action {
-		display: inline-block;
-		font-size: 0.875rem;
-		font-weight: 520;
-		color: var(--ink);
-		text-decoration: none;
-		border-bottom: 2px solid var(--yellow);
-		padding-bottom: 2px;
-		transition:
-			border-color 140ms ease,
-			color 140ms ease;
-	}
-
-	.text-action:hover {
-		color: var(--blue);
-		border-color: var(--blue);
-	}
-
-	.private {
-		margin-top: 12px;
+	.code {
 		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 
-	@media (min-width: 1024px) {
-		.grid {
-			grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
-			gap: 44px;
-			align-items: start;
-		}
+	.card-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+		margin-top: 20px;
+		align-items: start;
+	}
 
-		.flip .grid {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
-		}
+	.pane-tabs {
+		display: inline-flex;
+		gap: 4px;
+		margin-bottom: 10px;
+		padding: 3px;
+		background: var(--paper-2);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+	}
 
-		.flip .plate {
-			order: 2;
-		}
+	.ptab {
+		padding: 4px 10px;
+		border: none;
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-3);
+		font-size: 0.75rem;
+		cursor: pointer;
+	}
 
-		.note {
-			grid-template-columns: 130px minmax(0, 1fr);
-			gap: 20px;
-		}
+	.ptab.active {
+		background: var(--surface);
+		color: var(--accent);
+		font-weight: 600;
+		box-shadow: var(--shadow-subtle);
+	}
 
-		.note dt {
-			padding-top: 2px;
+	.plate {
+		background: var(--paper);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+	}
+
+	.plate img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.diag-pad {
+		padding: 12px;
+		background: var(--surface);
+	}
+
+	.plate-cap {
+		margin-top: 8px;
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	.ptitle {
+		font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--ink);
+	}
+
+	.org {
+		margin-top: 4px;
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	.summary {
+		margin-top: 12px;
+		font-size: 0.96rem;
+		line-height: 1.62;
+		color: var(--ink-2);
+	}
+
+	.metrics {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 10px;
+		margin-top: 18px;
+	}
+
+	.metrics > div {
+		background: var(--paper);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		padding: 10px 12px;
+	}
+
+	.metrics dt {
+		font-size: 1rem;
+		font-weight: 680;
+		color: var(--accent);
+	}
+
+	.metrics dd {
+		margin-top: 2px;
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+
+	.stack {
+		margin-top: 16px;
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	.card-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 20px;
+		margin-top: 18px;
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
+	}
+
+	.case-link {
+		display: inline-flex;
+		align-items: center;
+		padding: 7px 14px;
+		border-radius: var(--radius-sm);
+		background: var(--accent);
+		color: var(--surface);
+		font-size: 0.875rem;
+		font-weight: 560;
+		text-decoration: none;
+	}
+
+	.case-link:hover {
+		background: var(--ink);
+	}
+
+	.live-link {
+		font-size: 0.8125rem;
+		color: var(--signal);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.live-note {
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	.index-box {
+		margin-top: 32px;
+		padding: 20px clamp(16px, 2.5vw, 24px);
+	}
+
+	.index-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	.index-head h3 {
+		color: var(--ink-2);
+	}
+
+	.table-scroll {
+		margin-top: 12px;
+		overflow-x: auto;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+	}
+
+	th {
+		text-align: left;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 550;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ink-3);
+		padding: 8px 12px 8px 0;
+		border-bottom: 1px solid var(--line-ui);
+	}
+
+	td {
+		padding: 11px 12px 11px 0;
+		border-bottom: 1px solid var(--line);
+		color: var(--ink-2);
+		vertical-align: top;
+	}
+
+	tr:last-child td {
+		border-bottom: none;
+	}
+
+	.tname {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 210px;
+	}
+
+	.tname a {
+		font-weight: 600;
+	}
+
+	.tsub {
+		font-size: 0.8125rem;
+		color: var(--ink-3);
+	}
+
+	.dim {
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	@media (min-width: 960px) {
+		.card-grid {
+			grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+			gap: 28px;
 		}
 	}
 </style>

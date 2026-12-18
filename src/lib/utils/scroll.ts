@@ -37,7 +37,7 @@ export function goToSection(event: MouseEvent | undefined, hash: string) {
 
 	mute(reduced() ? 200 : 2400);
 	const bare = location.pathname + location.search;
-	setUrl(id === 'hero' ? bare : hash);
+	setUrl(id === 'hero' ? bare : `${bare}${hash}`);
 }
 
 /** Keep the URL honest while the visitor scrolls (no history entries). */

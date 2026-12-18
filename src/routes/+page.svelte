@@ -1,25 +1,36 @@
 <script lang="ts">
-	import { Hero, Marquee, About, Services, Skills, Projects, Experience, Contact } from '$lib/components';
-	import { activeSection } from '$lib/stores';
-	import { applyInitialHash, syncUrlToSection } from '$lib/utils/scroll';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import {
+		Hero,
+		Projects,
+		EngineeringPreview,
+		Experience,
+		Skills,
+		Contact
+	} from '$lib/components';
+	import { activeLens, activeSection } from '$lib/stores';
+	import type { AudienceLens } from '$lib/types';
+	import { applyInitialHash, syncUrlToSection } from '$lib/utils/scroll';
 
-	const bandA = [
-		'go apis',
-		'data pipelines',
-		'sveltekit dashboards',
-		'docker deploys',
-		'iot platforms',
-		'clean architecture'
-	];
+	const VALID_LENSES = new Set<AudienceLens>(['all', 'product', 'devops', 'iot']);
 
-	const bandB = [
-		'full-stack delivery',
-		'backend-deep',
-		'postgresql · influxdb · redis',
-		'one engineer, whole build',
-		'available for freelance'
-	];
+	function parseLens(raw: string | null): AudienceLens {
+		return raw && VALID_LENSES.has(raw as AudienceLens) ? (raw as AudienceLens) : 'all';
+	}
+
+	const currentLens = $derived(parseLens(page.url.searchParams.get('lens')));
+
+	$effect(() => {
+		activeLens.set(currentLens);
+	});
+
+	function handleSelectLens(next: AudienceLens) {
+		activeLens.set(next);
+		const target = next === 'all' ? '/' : `/?lens=${next}`;
+		goto(target, { replaceState: true, noScroll: true, keepFocus: true });
+	}
 
 	onMount(() => {
 		applyInitialHash();
@@ -40,16 +51,9 @@
 	});
 </script>
 
-<Hero />
-
-<Marquee items={bandA} tone="yellow" duration={42} deco="star" />
-
-<About />
-
-<Marquee items={bandB} tone="blue" duration={46} reverse deco="squiggle" />
-
-<Services />
-<Skills />
-<Projects />
+<Hero lens={currentLens} onSelectLens={handleSelectLens} />
+<Projects lens={currentLens} />
+<EngineeringPreview />
 <Experience />
+<Skills />
 <Contact />

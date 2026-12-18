@@ -13,7 +13,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	}
 
 	const relatedProjects = (service.relatedProjects ?? [])
-		.map((pid) => projects.find((p) => p.id === pid))
+		.map((pid) => projects.find((p) => p.slug === pid))
 		.filter((project): project is Project => Boolean(project));
 
 	return {

@@ -1,17 +1,24 @@
 <script lang="ts">
-	import { personalInfo, sectionMeta, services, faqs } from '$lib/data/portfolio';
+	import { faqs, personalInfo } from '$lib/data/portfolio';
 	import Action from '$lib/components/ui/Action.svelte';
-	import Clock from '$lib/components/ui/Clock.svelte';
-	import Sticker from '$lib/components/ui/Sticker.svelte';
-	import { reveal } from '$lib/utils/motion';
-
-	const meta = sectionMeta.find((s) => s.id === 'contact')!;
+	import SectionHead from '$lib/components/ui/SectionHead.svelte';
 
 	const FORMSPREE_ID = 'mykdwlrj';
 
-	let formData = $state({ name: '', email: '', service: '', message: '' });
+	let formData = $state({ name: '', email: '', topic: 'Full-time engineering role', message: '' });
 	let isSubmitting = $state(false);
 	let submitStatus = $state<'idle' | 'success' | 'error'>('idle');
+	let copied = $state(false);
+
+	async function copyEmail() {
+		try {
+			await navigator.clipboard.writeText(personalInfo.email);
+			copied = true;
+			setTimeout(() => (copied = false), 2000);
+		} catch {
+			copied = false;
+		}
+	}
 
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
@@ -25,14 +32,14 @@
 				body: JSON.stringify({
 					name: formData.name,
 					email: formData.email,
-					service: formData.service || 'General inquiry',
+					service: formData.topic,
 					message: formData.message
 				})
 			});
 
 			if (response.ok) {
 				submitStatus = 'success';
-				formData = { name: '', email: '', service: '', message: '' };
+				formData = { name: '', email: '', topic: 'Full-time engineering role', message: '' };
 			} else {
 				submitStatus = 'error';
 			}
@@ -44,62 +51,67 @@
 	}
 </script>
 
-<section id="contact" class="section section--pink on-color">
+<section id="contact" class="section">
 	<div class="sheet">
-		<p class="kicker head mono"><span class="num">{meta.index}</span><span class="sq"></span>{meta.label}</p>
-		<h2 class="statement display" use:reveal={0} data-reveal="mask">
-			<span>Let's build something<br />that stays up</span>
-		</h2>
-		<p class="statement-sub" use:reveal={80} data-reveal>
-			<span class="kicker">Start a project</span> — replies within one working day, usually faster.
-		</p>
+		<SectionHead
+			index="05"
+			label="Contact"
+			title="Get in touch"
+			note="Open to full-time Backend (Go), Full-Stack / Product, and Systems or Release Engineering roles in Surabaya, across Indonesia, or remotely."
+		/>
 
-		<div class="grid mt-12">
+		<div class="grid">
 			<div class="channels">
-				<p class="k mono">email</p>
-				<a class="email" href="mailto:{personalInfo.email}">{personalInfo.email}</a>
+				<div class="panel info-box">
+					<p class="kicker lbl">Direct channels</p>
 
-				{#if personalInfo.linkedin}
-					<p class="k mono">linkedin</p>
-					<a class="link social" href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer"
-						>linkedin.com/in/alvin-reba</a
-					>
-				{/if}
+					<div class="email-row">
+						<a class="email link" href="mailto:{personalInfo.email}">{personalInfo.email}</a>
+						<button type="button" class="copy-btn mono" onclick={copyEmail}>
+							{copied ? 'Copied' : 'Copy'}
+						</button>
+					</div>
 
-				<dl class="meta">
-					<div>
-						<dt class="mono">based in</dt>
-						<dd>{personalInfo.location} · <Clock /></dd>
+					<dl class="meta">
+						<div>
+							<dt class="mono">GitHub</dt>
+							<dd>
+								<a class="link" href={personalInfo.github} target="_blank" rel="noopener noreferrer">
+									github.com/Alvnvnc ↗
+								</a>
+							</dd>
+						</div>
+						<div>
+							<dt class="mono">LinkedIn</dt>
+							<dd>
+								<a class="link" href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">
+									linkedin.com/in/alvin-reba ↗
+								</a>
+							</dd>
+						</div>
+						<div>
+							<dt class="mono">Location</dt>
+							<dd>{personalInfo.location} · Reply time under 1 working day</dd>
+						</div>
+					</dl>
+
+					<div class="resume-row">
+						<Action href="/resume" variant="secondary">View CV & printable resume</Action>
 					</div>
-					<div>
-						<dt class="mono">reply time</dt>
-						<dd>Under 24 hours on working days</dd>
-					</div>
-					<div>
-						<dt class="mono">status</dt>
-						<dd class="open"><i></i>Taking new projects</dd>
-					</div>
-				</dl>
+				</div>
 
 				<div class="faq">
 					<h3 class="kicker faq-title">Common questions</h3>
 					{#each faqs as faq (faq.question)}
 						<details>
-							<summary>
-								<span>{faq.question}</span>
-								<span class="mark" aria-hidden="true"></span>
-							</summary>
+							<summary>{faq.question}</summary>
 							<p>{faq.answer}</p>
 						</details>
 					{/each}
 				</div>
 			</div>
 
-			<form onsubmit={handleSubmit}>
-				<span class="form-sticker" aria-hidden="true">
-					<Sticker name="bolt" size={78} />
-				</span>
-
+			<form class="panel" onsubmit={handleSubmit}>
 				<div class="field">
 					<label for="name">Your name</label>
 					<input id="name" name="name" type="text" autocomplete="name" bind:value={formData.name} required />
@@ -118,22 +130,22 @@
 				</div>
 
 				<div class="field">
-					<label for="service">What do you need?</label>
-					<select id="service" name="service" bind:value={formData.service}>
-						<option value="">General inquiry</option>
-						{#each services as service (service.id)}
-							<option value={service.title}>{service.title}</option>
-						{/each}
+					<label for="topic">Topic</label>
+					<select id="topic" name="topic" bind:value={formData.topic}>
+						<option value="Full-time engineering role">Full-time engineering role</option>
+						<option value="Technical interview / walkthrough">Technical interview / walkthrough</option>
+						<option value="Scoped project inquiry">Scoped project inquiry</option>
+						<option value="General">General</option>
 					</select>
 				</div>
 
 				<div class="field">
-					<label for="message">What are you building?</label>
+					<label for="message">Message</label>
 					<textarea
 						id="message"
 						name="message"
 						rows="4"
-						placeholder="Rough scope, timeline, anything unusual about it."
+						placeholder="Role details, team stack, or system scope."
 						bind:value={formData.message}
 						required
 					></textarea>
@@ -145,10 +157,10 @@
 
 				<div class="status mono" aria-live="polite">
 					{#if submitStatus === 'success'}
-						<p>Message received. I'll reply within a day — usually faster.</p>
+						<p class="ok">Message received. I will reply within one working day.</p>
 					{:else if submitStatus === 'error'}
-						<p>
-							Something failed on the way. Email me directly:
+						<p class="err">
+							Could not deliver via form. Email directly:
 							<a class="link" href="mailto:{personalInfo.email}">{personalInfo.email}</a>
 						</p>
 					{/if}
@@ -159,217 +171,121 @@
 </section>
 
 <style>
-	.head {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		color: var(--ink);
-		font-size: 0.75rem;
-	}
-
-	.num {
-		font-size: 0.6875rem;
-		letter-spacing: 0;
-		color: var(--ink);
-	}
-
-	.sq {
-		width: 6px;
-		height: 6px;
-		background: var(--ink);
-	}
-
-	.statement {
-		margin-top: 18px;
-		font-size: clamp(2.4rem, 9.4vw, 7.6rem);
-		color: var(--ink);
-	}
-
-	.statement-sub {
-		margin-top: 18px;
-		font-size: 1rem;
-		color: var(--ink-2);
-		max-width: 52ch;
-	}
-
 	.grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 40px;
+		gap: 28px;
+		margin-top: 28px;
+		align-items: start;
 	}
 
-	.k {
-		margin-top: 24px;
-		font-size: 0.6875rem;
+	.info-box {
+		padding: 20px;
+	}
+
+	.lbl {
 		color: var(--ink-3);
 	}
 
-	.k:first-child {
-		margin-top: 0;
+	.email-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-top: 10px;
 	}
 
 	.email {
-		display: inline-block;
-		margin-top: 6px;
-		font-size: clamp(1.05rem, 2vw, 1.35rem);
-		font-weight: 560;
+		font-size: 1.05rem;
+		font-weight: 620;
+	}
+
+	.copy-btn {
+		padding: 4px 10px;
+		border: 1px solid var(--line-ui);
+		border-radius: var(--radius-sm);
+		background: var(--paper);
 		color: var(--ink);
-		text-decoration: none;
-		border-bottom: 3px solid var(--yellow);
-		padding-bottom: 2px;
-		transition:
-			color 140ms ease,
-			border-color 140ms ease;
+		font-size: 0.75rem;
+		cursor: pointer;
 	}
 
-	.email:hover {
-		color: var(--blue);
-		border-color: var(--blue);
-	}
-
-	.social {
-		display: inline-block;
-		margin-top: 6px;
-		font-size: 0.9375rem;
+	.copy-btn:hover {
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.meta {
-		margin-top: 32px;
-		display: flex;
-		flex-direction: column;
-		gap: 18px;
+		margin-top: 16px;
+		border-top: 1px solid var(--line);
+	}
+
+	.meta > div {
+		padding: 9px 0;
+		border-bottom: 1px solid var(--line);
 	}
 
 	.meta dt {
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 
 	.meta dd {
-		margin-top: 4px;
-		font-size: 0.9375rem;
+		margin-top: 2px;
+		font-size: 0.9rem;
 		color: var(--ink-2);
 	}
 
-	.open {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		color: var(--ink) !important;
-	}
-
-	.open i {
-		width: 9px;
-		height: 9px;
-		border-radius: 999px;
-		background: var(--yellow);
-		border: 2px solid var(--ink);
+	.resume-row {
+		margin-top: 16px;
 	}
 
 	.faq {
-		margin-top: 40px;
+		margin-top: 24px;
 	}
 
 	.faq-title {
-		border-top: 2px solid var(--ink);
-		padding-top: 14px;
-		color: var(--ink-2);
+		color: var(--ink-3);
+		padding-bottom: 8px;
+		border-bottom: 1px solid var(--line);
 	}
 
 	details {
-		border-bottom: 1px dashed #d4d4d8;
+		border-bottom: 1px solid var(--line);
 	}
 
 	summary {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 14px 0;
+		padding: 12px 0;
+		font-weight: 560;
 		font-size: 0.9375rem;
-		font-weight: 500;
 		color: var(--ink);
 		cursor: pointer;
-		list-style: none;
-	}
-
-	summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.mark {
-		position: relative;
-		width: 12px;
-		height: 12px;
-		flex: none;
-		margin-top: 5px;
-	}
-
-	.mark::before,
-	.mark::after {
-		content: '';
-		position: absolute;
-		background: var(--blue);
-	}
-
-	.mark::before {
-		top: 5.25px;
-		left: 0;
-		width: 12px;
-		height: 2px;
-	}
-
-	.mark::after {
-		left: 5px;
-		top: 0;
-		width: 2px;
-		height: 12px;
-		transition:
-			transform 200ms ease,
-			opacity 200ms ease;
-	}
-
-	details[open] .mark::after {
-		transform: scaleY(0);
-		opacity: 0;
 	}
 
 	details p {
-		padding-bottom: 16px;
+		padding-bottom: 14px;
 		font-size: 0.875rem;
-		line-height: 1.62;
 		color: var(--ink-2);
-		max-width: 46ch;
+		line-height: 1.58;
 	}
 
 	form {
-		position: relative;
+		padding: clamp(20px, 2.5vw, 28px);
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
-		background: var(--surface);
-		border: 2px solid var(--ink);
-		border-radius: 22px;
-		box-shadow: var(--shadow-lg);
-		padding: clamp(22px, 3vw, 34px);
-	}
-
-	.form-sticker {
-		position: absolute;
-		top: -34px;
-		right: 26px;
-		transform: rotate(9deg);
+		gap: 16px;
 	}
 
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 6px;
 	}
 
 	label {
 		font-size: 0.8125rem;
-		font-weight: 520;
+		font-weight: 560;
 		color: var(--ink-2);
 	}
 
@@ -377,45 +293,38 @@
 	select,
 	textarea {
 		width: 100%;
+		padding: 10px 12px;
 		background: var(--paper);
-		border: 2px solid var(--ink);
-		border-radius: 12px;
-		padding: 12px 14px;
+		border: 1px solid var(--line-ui);
+		border-radius: var(--radius-sm);
 		font-family: var(--font-sans);
-		font-weight: 420;
 		font-size: 0.9375rem;
-		line-height: 1.5;
 		color: var(--ink);
-		transition:
-			background-color 140ms ease,
-			box-shadow 140ms ease;
-	}
-
-	textarea {
-		resize: vertical;
-	}
-
-	input::placeholder,
-	textarea::placeholder {
-		color: var(--ink-3);
 	}
 
 	input:focus,
 	select:focus,
 	textarea:focus {
 		background: var(--surface);
-		box-shadow: 3px 3px 0 var(--ink);
+		border-color: var(--accent);
 	}
 
 	.status {
-		font-size: 0.75rem;
-		color: var(--ink-2);
+		font-size: 0.78rem;
 	}
 
-	@media (min-width: 1024px) {
+	.ok {
+		color: var(--ok-ink);
+	}
+
+	.err {
+		color: var(--p0-ink);
+	}
+
+	@media (min-width: 920px) {
 		.grid {
-			grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-			gap: 72px;
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			gap: 36px;
 		}
 	}
 </style>

@@ -5,17 +5,27 @@ export * from './stores';
 export * from './utils';
 
 export type {
+	AudienceLens,
+	AuditFinding,
+	ContractRule,
+	Credential,
+	DiagramKind,
 	Education,
-	Experience,
+	Experience as ExperienceEntry,
+	Faq,
+	LensConfig,
 	NavItem,
 	PersonalInfo,
 	Project,
+	ProjectDecision,
+	ProjectMetric,
+	ProjectScreenshot,
 	ProjectStatus,
-	SectionId,
-	SectionMeta,
+	ProjectTier,
+	ProofMetric,
 	Service,
-	Skill,
-	SkillCategory
+	SkillGroup,
+	VerificationStage
 } from './types';
 
 export * from './data/portfolio';

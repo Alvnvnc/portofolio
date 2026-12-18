@@ -1,177 +1,171 @@
 <script lang="ts">
-	import { experiences, education, sectionMeta } from '$lib/data/portfolio';
+	import { credentials, education, experiences } from '$lib/data/portfolio';
 	import SectionHead from '$lib/components/ui/SectionHead.svelte';
 	import { reveal } from '$lib/utils/motion';
-	import { goToSection } from '$lib/utils/scroll';
-
-	const meta = sectionMeta.find((s) => s.id === 'experience')!;
 </script>
 
 <section id="experience" class="section">
 	<div class="sheet">
-		<div use:reveal={0} data-reveal="mask">
-			<SectionHead index={meta.index} label={meta.label} title={meta.title} note={meta.note} accent="short" />
-		</div>
+		<SectionHead
+			index="03"
+			label="Experience & Education"
+			title="Verified career timeline"
+			note="Graduated on time from Informatics ITS in August 2026 while shipping client MIS, bilingual CMS, and multi-tenant IoT systems."
+		/>
 
-		<div class="log mt-12">
+		<div class="timeline">
 			{#each experiences as job (job.id)}
-				<article class="entry" use:reveal={40} data-reveal>
-					<p class="years mono">
-						{job.period.start}<span class="dash">—</span>{job.period.end === 'Present'
-							? 'now'
-							: job.period.end}
-					</p>
-					<div>
+				<article class="entry" use:reveal={30} data-reveal>
+					<div class="period-col">
+						<p class="mono period">{job.period.start} — {job.period.end}</p>
+						<span class="badge badge--navy type-tag">{job.engagementType}</span>
+					</div>
+
+					<div class="body-col">
 						<h3 class="role">{job.position}</h3>
-						<p class="where mono">{job.company} / {job.location}</p>
+						<p class="where mono">{job.company} · {job.location}</p>
 						<p class="desc">{job.description}</p>
 						<ul class="wins">
 							{#each job.achievements as win (win)}
-								<li><span class="tick"></span>{win}</li>
+								<li>{win}</li>
 							{/each}
 						</ul>
-						<p class="tech mono">{job.techStack.join(' / ')}</p>
+						<p class="tech mono">{job.techStack.join(' · ')}</p>
 					</div>
 				</article>
 			{/each}
 
 			{#each education as edu (edu.institution)}
-				<article class="entry edu">
-					<p class="years mono">{edu.period.start}<span class="dash">—</span>{edu.period.end}</p>
-					<div>
-						<h3 class="role">{edu.degree}, {edu.field}</h3>
-						<p class="where mono">{edu.institution}</p>
-						{#if edu.achievements?.length}
-							<ul class="wins">
-								{#each edu.achievements as line (line)}
-									<li><span class="tick"></span>{line}</li>
-								{/each}
-							</ul>
-						{/if}
+				<article class="entry edu" use:reveal={30} data-reveal>
+					<div class="period-col">
+						<p class="mono period">{edu.period.start} — {edu.period.end}</p>
+						<span class="badge badge--ok type-tag">GPA {edu.gpa}</span>
+					</div>
+
+					<div class="body-col">
+						<h3 class="role">{edu.degree} in {edu.field}</h3>
+						<p class="where mono">{edu.institution} · {edu.honors}</p>
+						<p class="desc">
+							<strong>Final Project (Grade {edu.thesisGrade}):</strong> {edu.thesisTitle}.
+						</p>
+						<ul class="wins">
+							{#each edu.highlights as h (h)}
+								<li>{h}</li>
+							{/each}
+						</ul>
 					</div>
 				</article>
 			{/each}
 		</div>
 
-		<p class="next mono">
-			Next entry —
-			<a class="link" href="#contact" onclick={(event) => goToSection(event, '#contact')}
-				>could be your project</a
-			>.
-		</p>
+		<dl class="creds">
+			{#each credentials as item (item.label)}
+				<div class="cred-card panel">
+					<dt class="mono">{item.label}</dt>
+					<dd class="cval">{item.value}</dd>
+					<dd class="cdet">{item.detail}</dd>
+				</div>
+			{/each}
+		</dl>
 	</div>
 </section>
 
 <style>
-	.log {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
+	.timeline {
+		margin-top: 28px;
+		border-top: 1px solid var(--line);
 	}
 
 	.entry {
-		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 12px;
-		padding: clamp(20px, 3vw, 30px) 0 clamp(20px, 3vw, 30px) 22px;
-		border-top: 2px dashed #cfcfd4;
+		gap: 14px;
+		padding-block: 24px;
+		border-bottom: 1px solid var(--line);
 	}
 
-	.entry::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: clamp(24px, 3.2vw, 34px);
-		width: 8px;
-		height: 8px;
-		background: var(--yellow);
-		border: 2px solid var(--ink);
-		border-radius: 2px;
-	}
-
-	.years {
+	.period {
 		font-size: 0.8125rem;
-		color: var(--ink-3);
+		font-weight: 600;
+		color: var(--ink);
 	}
 
-	.dash {
-		margin: 0 6px;
-		color: #c9cbd0;
+	.type-tag {
+		margin-top: 8px;
 	}
 
 	.role {
-		font-size: 1.3125rem;
-		font-weight: 660;
-		letter-spacing: -0.014em;
+		font-size: 1.2rem;
+		font-weight: 680;
 		color: var(--ink);
 	}
 
 	.where {
-		margin-top: 6px;
-		font-size: 0.6875rem;
+		margin-top: 4px;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 
 	.desc {
-		margin-top: 16px;
-		font-size: 0.9375rem;
+		margin-top: 10px;
+		font-size: 0.95rem;
 		line-height: 1.62;
 		color: var(--ink-2);
 		max-width: 68ch;
 	}
 
 	.wins {
+		margin-top: 12px;
+		padding-left: 18px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		margin-top: 18px;
+		gap: 6px;
+		list-style: disc;
+		color: var(--ink-2);
+		font-size: 0.92rem;
 		max-width: 72ch;
 	}
 
-	.wins li {
-		display: flex;
-		gap: 12px;
-		font-size: 0.9375rem;
-		line-height: 1.6;
-		color: var(--ink-2);
-	}
-
-	.tick {
-		width: 9px;
-		height: 9px;
-		margin-top: 7px;
-		flex: none;
-		border-radius: 2px;
-		background: var(--yellow);
-		border: 1.5px solid var(--ink);
-	}
-
 	.tech {
-		margin-top: 20px;
-		font-size: 0.6875rem;
-		color: var(--ink-3);
-	}
-
-	.edu::before {
-		background: var(--surface);
-	}
-
-	.next {
-		margin-top: 22px;
+		margin-top: 12px;
 		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 
-	@media (min-width: 900px) {
-		.entry {
-			grid-template-columns: 170px minmax(0, 1fr);
-			gap: 34px;
-			padding: 32px 34px;
-		}
+	.creds {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 14px;
+		margin-top: 24px;
+	}
 
-		.years {
-			padding-top: 6px;
+	.cred-card {
+		padding: 16px 18px;
+	}
+
+	.cred-card dt {
+		font-size: 0.75rem;
+		color: var(--ink-3);
+		text-transform: uppercase;
+	}
+
+	.cval {
+		margin-top: 4px;
+		font-weight: 650;
+		font-size: 0.95rem;
+		color: var(--ink);
+	}
+
+	.cdet {
+		margin-top: 4px;
+		font-size: 0.85rem;
+		color: var(--ink-2);
+	}
+
+	@media (min-width: 860px) {
+		.entry {
+			grid-template-columns: 220px minmax(0, 1fr);
+			gap: 32px;
 		}
 	}
 </style>

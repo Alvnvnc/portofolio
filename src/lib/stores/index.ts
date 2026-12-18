@@ -1,16 +1,10 @@
 import { writable } from 'svelte/store';
+import type { AudienceLens } from '$lib/types';
 
-export type Section =
-	| 'hero'
-	| 'about'
-	| 'services'
-	| 'skills'
-	| 'projects'
-	| 'experience'
-	| 'contact';
+export type Section = 'hero' | 'work' | 'engineering' | 'experience' | 'skills' | 'contact';
 
 function isValidSection(id: string): id is Section {
-	return ['hero', 'about', 'services', 'skills', 'projects', 'experience', 'contact'].includes(id);
+	return ['hero', 'work', 'engineering', 'experience', 'skills', 'contact'].includes(id);
 }
 
 function createSectionStore() {
@@ -26,3 +20,4 @@ function createSectionStore() {
 }
 
 export const activeSection = createSectionStore();
+export const activeLens = writable<AudienceLens>('all');

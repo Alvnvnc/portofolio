@@ -1,369 +1,280 @@
 <script lang="ts">
-	import { personalInfo } from '$lib/data/portfolio';
+	import { audienceLenses, personalInfo, proofMetrics } from '$lib/data/portfolio';
+	import type { AudienceLens } from '$lib/types';
 	import Action from '$lib/components/ui/Action.svelte';
-	import Sticker from '$lib/components/ui/Sticker.svelte';
-	import HeroPoster from '$lib/components/sections/HeroPoster.svelte';
-	import { parallax } from '$lib/utils/motion';
-	import { goToSection } from '$lib/utils/scroll';
+	import HeroTopology3D from '$lib/components/sections/HeroTopology3D.svelte';
+
+	let {
+		lens = 'all',
+		onSelectLens
+	}: {
+		lens?: AudienceLens;
+		onSelectLens?: (next: AudienceLens) => void;
+	} = $props();
+
+	const currentLens = $derived(audienceLenses.find((l) => l.id === lens) ?? audienceLenses[0]);
 </script>
 
 <section id="hero" class="hero">
-	<div class="deco" aria-hidden="true">
-		<span class="st st--m s1" use:parallax={-0.05} style="--rot:-9deg;--d:.30s;--dd:0s"
-			><Sticker name="server" size={112} /></span
-		>
-		<span class="st st--m s2" use:parallax={0.07} style="--rot:7deg;--d:.38s;--dd:1.1s"
-			><Sticker name="database" size={112} /></span
-		>
-		<span class="st st--s s3" use:parallax={-0.11} style="--rot:-12deg;--d:.46s;--dd:2.2s"
-			><Sticker name="star" size={70} /></span
-		>
-		<span class="st st--l s4" use:parallax={0.05} style="--rot:6deg;--d:.52s;--dd:.6s"
-			><Sticker name="cloud" size={150} /></span
-		>
-		<span class="st st--m s5" use:parallax={0.09} style="--rot:4deg;--d:.60s;--dd:1.6s"
-			><Sticker name="squiggle" size={108} /></span
-		>
-		<span class="st st--s s6" use:parallax={-0.07} style="--rot:-8deg;--d:.68s;--dd:2.7s"
-			><Sticker name="dots" size={66} /></span
-		>
-		<span class="st st--m s7" use:parallax={0.06} style="--rot:6deg;--d:.76s;--dd:1.9s"
-			><Sticker name="queue" size={106} /></span
-		>
-	</div>
+	<div class="sheet">
+		<div class="top-meta">
+			<span class="badge badge--ok">
+				<span class="pulse" aria-hidden="true"></span>
+				{personalInfo.availability}
+			</span>
 
-	<div class="sheet inner">
-		<h1 class="display name">
-			<span class="sr-only">Alvin Vincent — </span>
-			<span class="line"><span class="rise">Full-stack</span></span>
-			<span class="line"><span class="rise">Developer</span></span>
-		</h1>
-
-		<p class="caption mono">(api / data pipelines / dashboards / deploys)</p>
-
-		<div class="poster-wrap">
-			<HeroPoster />
-			<a class="badge" href="#contact" onclick={(event) => goToSection(event, '#contact')}>
-				<span class="kicker">open for freelance</span>
-				<span aria-hidden="true">→</span>
-			</a>
+			<div class="lens-bar" role="group" aria-label="Role focus lens">
+				<span class="mono lens-lbl">Lens:</span>
+				{#each audienceLenses as item (item.id)}
+					<button
+						type="button"
+						class="lens-pill mono"
+						class:active={lens === item.id}
+						aria-pressed={lens === item.id}
+						onclick={() => onSelectLens?.(item.id)}
+					>
+						{item.label}
+					</button>
+				{/each}
+			</div>
 		</div>
 
-		<div class="actions">
-			<Action href="#contact" variant="yellow">Start a project</Action>
-			<Action href="#projects" variant="ghost">See the systems</Action>
+		<div class="hero-grid">
+			<div class="copy-col">
+				<p class="kicker role-kicker">{currentLens.kicker}</p>
+				<h1 class="display name">{personalInfo.fullName}</h1>
+				<p class="headline">{currentLens.headline}</p>
+				<p class="lead summary">{currentLens.summary}</p>
+
+				<dl class="quick-facts">
+					<div>
+						<dt class="mono">Education</dt>
+						<dd>B.Sc. Informatics, ITS (Aug 2026) · GPA 3.34 (Thesis A)</dd>
+					</div>
+					<div>
+						<dt class="mono">Base / Origin</dt>
+						<dd>{personalInfo.location} · Origin: {personalInfo.origin}</dd>
+					</div>
+					<div>
+						<dt class="mono">Core Stack</dt>
+						<dd>Go · TypeScript / Next.js · PostgreSQL · Docker · Kubernetes</dd>
+					</div>
+				</dl>
+
+				<div class="cta-row">
+					<Action href="#work" variant="primary">Read case studies</Action>
+					<Action href="/resume" variant="secondary">CV / Resume</Action>
+					<a class="ext-link mono" href={personalInfo.github} target="_blank" rel="noopener noreferrer">
+						GitHub ↗
+					</a>
+					<a class="ext-link mono" href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">
+						LinkedIn ↗
+					</a>
+				</div>
+			</div>
+
+			<div class="visual-col">
+				<HeroTopology3D {lens} />
+			</div>
 		</div>
 
-		<ul class="stats mono">
-			<li>3 systems in production</li>
-			<li>shipping since 2022</li>
-			<li>Go / SvelteKit / PostgreSQL / Docker</li>
-		</ul>
+		<dl class="proof-strip" aria-label="Verified production metrics">
+			{#each proofMetrics as metric (metric.label)}
+				<div class="proof-cell">
+					<dt class="mono proof-val">{metric.value}</dt>
+					<dd class="proof-lbl">{metric.label}</dd>
+					<dd class="proof-det mono">{metric.detail}</dd>
+				</div>
+			{/each}
+		</dl>
 	</div>
-
-	<p class="corner left mono">{personalInfo.location}<br />working worldwide (UTC+7)</p>
-	<p class="corner right mono">Available for freelance<br />replies within a working day</p>
-	<p class="scroll mobile-hide mono">scroll ↓</p>
 </section>
 
 <style>
 	.hero {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 100svh;
-		padding: calc(var(--topbar-h) + 18px) 0 clamp(38px, 7vh, 68px);
-		overflow: hidden;
+		padding-top: calc(var(--topbar-h) + clamp(24px, 4vh, 42px));
+		padding-bottom: clamp(40px, 5vh, 64px);
 	}
 
-	.inner {
-		position: relative;
-		z-index: 2;
+	.top-meta {
 		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap;
 		align-items: center;
-		text-align: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding-bottom: 18px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.pulse {
+		width: 7px;
+		height: 7px;
+		border-radius: 999px;
+		background: var(--ok-ink);
+	}
+
+	.lens-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.lens-lbl {
+		font-size: 0.75rem;
+		color: var(--ink-3);
+		margin-right: 2px;
+	}
+
+	.lens-pill {
+		padding: 4px 10px;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--line);
+		background: var(--surface);
+		color: var(--ink-2);
+		font-size: 0.75rem;
+		cursor: pointer;
+		transition:
+			border-color 120ms ease,
+			background-color 120ms ease,
+			color 120ms ease;
+	}
+
+	.lens-pill:hover {
+		border-color: var(--line-ui);
+		color: var(--ink);
+	}
+
+	.lens-pill.active {
+		background: var(--accent-soft);
+		color: var(--accent-soft-ink);
+		border-color: var(--accent);
+		font-weight: 600;
+	}
+
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+		margin-top: clamp(24px, 4vh, 40px);
+		align-items: start;
+	}
+
+	.role-kicker {
+		color: var(--accent);
 	}
 
 	.name {
-		font-size: clamp(2.3rem, min(10.4vw, 14.4vh), 9.6rem);
+		margin-top: 10px;
+		font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+		color: var(--ink);
 	}
 
-	.line {
-		display: block;
+	.headline {
+		margin-top: 10px;
+		font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+		font-weight: 560;
+		line-height: 1.32;
+		color: var(--accent);
+		max-width: 44ch;
+	}
+
+	.summary {
+		margin-top: 14px;
+	}
+
+	.quick-facts {
+		margin-top: 22px;
+		border-top: 1px solid var(--line);
+	}
+
+	.quick-facts > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
+		padding: 9px 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.quick-facts dt {
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	.quick-facts dd {
+		font-size: 0.9rem;
+		color: var(--ink);
+		font-weight: 480;
+	}
+
+	.cta-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 16px;
+		margin-top: 24px;
+	}
+
+	.ext-link {
+		font-size: 0.8125rem;
+		color: var(--signal);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		padding: 4px 2px;
+	}
+
+	.ext-link:hover {
+		color: var(--accent);
+	}
+
+	.proof-strip {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 1px;
+		margin-top: clamp(32px, 5vh, 48px);
+		background: var(--line);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
 		overflow: hidden;
 	}
 
-	.rise {
-		display: block;
-		white-space: nowrap;
-		animation: rise 960ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+	.proof-cell {
+		background: var(--surface);
+		padding: 16px 18px;
 	}
 
-	.line:nth-child(2) .rise {
-		animation-delay: 0.09s;
-	}
-
-	@keyframes rise {
-		from {
-			transform: translateY(104%);
-		}
-		to {
-			transform: translateY(0);
-		}
-	}
-
-	.caption {
-		margin-top: clamp(12px, 2vh, 22px);
-		font-size: 0.875rem;
-		letter-spacing: 0.01em;
-		color: var(--ink-3);
-		opacity: 0;
-		animation: fade-up 620ms ease 0.5s both;
-	}
-
-	.poster-wrap {
-		position: relative;
-		margin-top: clamp(14px, 2.4vh, 28px);
-		opacity: 0;
-		animation: fade-up 720ms ease 0.55s both;
-	}
-
-	.poster-wrap :global(.st--peek) {
-		position: absolute;
-	}
-
-	.badge {
-		position: absolute;
-		right: -104px;
-		bottom: -28px;
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		padding: 9px 16px;
-		background: var(--yellow);
-		border: 2px solid var(--ink);
-		border-radius: 999px;
-		box-shadow: 4px 4px 0 var(--ink);
+	.proof-val {
+		font-size: 1.45rem;
+		font-weight: 680;
 		color: var(--ink);
-		text-decoration: none;
-		transform: rotate(4deg);
-		transition:
-			transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
-			box-shadow 200ms ease;
+		line-height: 1.15;
 	}
 
-	.badge:hover {
-		transform: rotate(0deg) translate(-2px, -2px);
-		box-shadow: 6px 6px 0 var(--ink);
+	.proof-lbl {
+		margin-top: 4px;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--accent);
 	}
 
-	.badge span:first-child {
-		font-size: 0.6875rem;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 14px;
-		margin-top: clamp(24px, 3.4vh, 38px);
-		opacity: 0;
-		animation: fade-up 620ms ease 0.68s both;
-	}
-
-	.stats {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 10px 24px;
-		margin-top: clamp(18px, 2.6vh, 30px);
+	.proof-det {
+		margin-top: 3px;
 		font-size: 0.75rem;
-		color: var(--ink-2);
-		opacity: 0;
-		animation: fade-up 620ms ease 0.78s both;
-	}
-
-	.stats li {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-	}
-
-	.stats li + li::before {
-		content: '';
-		width: 5px;
-		height: 5px;
-		background: var(--ink-3);
-	}
-
-	@keyframes fade-up {
-		from {
-			opacity: 0;
-			transform: translateY(14px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	.corner {
-		position: absolute;
-		bottom: 28px;
-		font-size: 0.6875rem;
-		line-height: 1.7;
 		color: var(--ink-3);
-		opacity: 0;
-		animation: fade-up 620ms ease 0.9s both;
 	}
 
-	.corner.left {
-		left: clamp(20px, 4.5vw, 64px);
-	}
-
-	.corner.right {
-		right: clamp(20px, 4.5vw, 64px);
-		text-align: right;
-	}
-
-	.scroll {
-		position: absolute;
-		bottom: 28px;
-		left: 50%;
-		transform: translateX(-50%);
-		font-size: 0.6875rem;
-		color: var(--ink-3);
-		opacity: 0;
-		animation: fade-up 620ms ease 1s both;
-	}
-
-	.deco {
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		pointer-events: none;
-	}
-
-	.st {
-		position: absolute;
-		pointer-events: auto;
-		user-select: none;
-		transform: rotate(var(--rot, 0deg)) translateY(var(--par, 0px));
-		transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
-		animation: sticker-pop 760ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-		animation-delay: var(--d, 0.3s);
-	}
-
-	.st:hover {
-		animation: none;
-		transform: rotate(0deg) scale(1.08);
-	}
-
-	.st :global(svg) {
-		display: block;
-		width: 100%;
-		height: auto;
-		animation: drift 7.5s ease-in-out infinite;
-		animation-delay: var(--dd, 0s);
-	}
-
-	.st:hover :global(svg) {
-		animation-play-state: paused;
-	}
-
-	@keyframes sticker-pop {
-		from {
-			opacity: 0;
-			transform: rotate(var(--rot, 0deg)) scale(0.35);
-		}
-		to {
-			opacity: 1;
-			transform: rotate(var(--rot, 0deg)) scale(1);
+	@media (min-width: 640px) {
+		.quick-facts > div {
+			grid-template-columns: 128px minmax(0, 1fr);
+			gap: 16px;
+			align-items: baseline;
 		}
 	}
 
-	@keyframes drift {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-		50% {
-			transform: translateY(-9px);
-		}
-	}
-
-	.s1 {
-		top: 12%;
-		left: 4%;
-	}
-	.s2 {
-		top: 9%;
-		right: 6%;
-	}
-	.s3 {
-		top: 34%;
-		left: 1.5%;
-	}
-	.s4 {
-		top: 20%;
-		right: 1%;
-		z-index: 0;
-	}
-	.s5 {
-		top: 56%;
-		left: 4%;
-	}
-	.s6 {
-		top: 70%;
-		right: 3%;
-	}
-	.s7 {
-		bottom: 22%;
-		right: 7%;
-	}
-
-	@media (max-width: 899px) {
-		.corner,
-		.mobile-hide {
-			display: none;
-		}
-
-		.hero {
-			padding-bottom: 48px;
-		}
-
-		.s3,
-		.s4,
-		.s6,
-		.s7 {
-			display: none;
-		}
-
-		.s1 {
-			top: 10%;
-			left: 3%;
-		}
-		.s2 {
-			top: 8%;
-			right: 4%;
-		}
-		.s5 {
-			top: 38%;
-			left: 2%;
-		}
-
-		.badge {
-			right: -10px;
-			bottom: -18px;
-		}
-
-		.stats {
-			gap: 8px 18px;
-		}
-		.stats li {
-			gap: 18px;
+	@media (min-width: 980px) {
+		.hero-grid {
+			grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+			gap: 36px;
 		}
 	}
 </style>

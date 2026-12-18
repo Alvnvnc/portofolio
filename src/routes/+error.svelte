@@ -1,61 +1,63 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Action from '$lib/components/ui/Action.svelte';
-	import Sticker from '$lib/components/ui/Sticker.svelte';
 </script>
 
 <svelte:head>
-	<title>Error {$page.status} | Alvin Vincent</title>
+	<title>Error {page.status} — Alvin Vincent</title>
 	<meta name="robots" content="noindex, follow" />
 </svelte:head>
 
-<section class="error">
+<section class="error-page">
 	<div class="sheet inner">
-		<span class="mark"><Sticker name="bolt" size={92} /></span>
-		<p class="kicker code mono">{String($page.status).padStart(3, '0')}</p>
-		<h1 class="display title">This route was never deployed</h1>
-		<p class="lead message">
-			{$page.error?.message ?? 'The page you asked for does not exist on this server.'}
-		</p>
-		<Action href="/" class="action">Back to the portfolio</Action>
+		<div class="panel card">
+			<p class="kicker mono code-line">HTTP {String(page.status).padStart(3, '0')}</p>
+			<h1 class="display title">Route not present in this build</h1>
+			<p class="lead message">
+				{page.error?.message ?? 'The requested route does not exist on this server.'}
+			</p>
+			<div class="actions">
+				<Action href="/" variant="primary">Back to home</Action>
+				<Action href="/work" variant="secondary">Browse work index</Action>
+			</div>
+		</div>
 	</div>
 </section>
 
 <style>
-	.error {
-		display: flex;
-		align-items: center;
-		min-height: 78svh;
-		padding-block: calc(var(--topbar-h) + 40px) 80px;
+	.error-page {
+		padding-top: calc(var(--topbar-h) + 56px);
+		padding-bottom: 84px;
 	}
 
 	.inner {
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
+		justify-content: center;
 	}
 
-	.mark {
-		margin-bottom: 26px;
-		transform: rotate(-8deg);
+	.card {
+		width: min(100%, 620px);
+		padding: clamp(28px, 5vw, 44px);
 	}
 
-	.code {
-		color: var(--blue);
+	.code-line {
+		color: var(--p0-ink);
+		margin-bottom: 12px;
 	}
 
 	.title {
-		margin-top: 14px;
-		font-size: clamp(2rem, 6vw, 4.4rem);
+		font-size: clamp(1.85rem, 4vw, 2.7rem);
 		color: var(--ink);
-		max-width: 20ch;
 	}
 
 	.message {
-		margin-top: 16px;
+		margin-top: 12px;
 	}
 
-	.error :global(.action) {
-		margin-top: 32px;
+	.actions {
+		margin-top: 26px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
 </style>

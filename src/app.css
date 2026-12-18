@@ -18,28 +18,40 @@
 }
 
 :root {
-	--paper: #f4f4f5;
-	--paper-2: #ececee;
+	/* Surfaces — Tamed Blueprint-Editorial (V3) */
+	--paper: #f7f7f5;
+	--paper-2: #efefec;
 	--surface: #ffffff;
 
-	--ink: #0b0d13;
-	--ink-2: #5a6068;
-	--ink-3: #8b9199;
+	/* Ink — 100% WCAG 2.1 AA/AAA verified */
+	--ink: #0f172a;
+	--ink-2: #334155;
+	--ink-3: #526071;
 
-	--blue: #002fa7;
-	--blue-deep: #002072;
-	--yellow: #dfe24b;
-	--orange: #f09341;
-	--pink: #eaa0cd;
-	--mint: #6eb5a2;
+	/* Blueprint Hairlines & UI Borders */
+	--line: #cbd5e1;
+	--line-ui: #64748b;
 
-	--hl: var(--yellow);
+	/* Brand & Semantic Accents (synced with LaTeX PDFs #1E3A5F + cobalt signal) */
+	--accent: #1e3a5f;
+	--accent-soft: #e8eef5;
+	--accent-soft-ink: #0f2942;
+	--signal: #002fa7;
 
-	--border: 2px solid var(--ink);
-	--shadow: 5px 5px 0 var(--ink);
-	--shadow-lg: 9px 9px 0 var(--ink);
+	/* Status Badges */
+	--ok-ink: #0f5132;
+	--ok-bg: #e6f4ec;
+	--warn-ink: #7c4a03;
+	--warn-bg: #fef3c7;
+	--p0-ink: #8b1e24;
+	--p0-bg: #fdecec;
 
-	--topbar-h: 68px;
+	/* Geometry & Layout */
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--radius-lg: 14px;
+	--shadow-subtle: 0 1px 2px rgb(15 23 42 / 0.05);
+	--topbar-h: 64px;
 }
 
 @theme inline {
@@ -49,12 +61,11 @@
 	--color-ink: var(--ink);
 	--color-ink-2: var(--ink-2);
 	--color-ink-3: var(--ink-3);
-	--color-blue: var(--blue);
-	--color-blue-deep: var(--blue-deep);
-	--color-yellow: var(--yellow);
-	--color-orange: var(--orange);
-	--color-pink: var(--pink);
-	--color-mint: var(--mint);
+	--color-line: var(--line);
+	--color-line-ui: var(--line-ui);
+	--color-accent: var(--accent);
+	--color-accent-soft: var(--accent-soft);
+	--color-signal: var(--signal);
 
 	--font-sans: 'Roboto Flex', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', monospace;
@@ -70,41 +81,26 @@ body {
 	font-weight: 420;
 	background-color: var(--paper);
 	color: var(--ink);
-	line-height: 1.6;
+	line-height: 1.62;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
 }
 
 :focus-visible {
-	outline: 3px solid var(--blue);
+	outline: 2.5px solid var(--signal);
 	outline-offset: 2px;
 }
 
 ::selection {
-	background-color: var(--yellow);
+	background-color: var(--accent-soft);
 	color: var(--ink);
-}
-
-::-webkit-scrollbar {
-	width: 11px;
-	height: 11px;
-}
-::-webkit-scrollbar-track {
-	background: var(--paper-2);
-}
-::-webkit-scrollbar-thumb {
-	background: #c9cbd0;
-	border: 3px solid var(--paper-2);
-}
-::-webkit-scrollbar-thumb:hover {
-	background: var(--ink-3);
 }
 
 .sheet {
 	width: 100%;
-	max-width: 1320px;
+	max-width: 1140px;
 	margin-inline: auto;
-	padding-inline: clamp(20px, 4.5vw, 64px);
+	padding-inline: clamp(18px, 4vw, 48px);
 }
 
 .mono {
@@ -115,28 +111,26 @@ body {
 
 .display {
 	font-family: 'Roboto Flex', sans-serif;
-	font-stretch: 33%;
-	font-weight: 860;
-	text-transform: uppercase;
-	line-height: 0.84;
-	letter-spacing: -0.006em;
+	font-stretch: 88%;
+	font-weight: 720;
+	line-height: 1.08;
+	letter-spacing: -0.025em;
 }
 
 .kicker {
-	font-family: 'Roboto Flex', sans-serif;
-	font-stretch: 62%;
-	font-weight: 720;
+	font-family: var(--font-mono);
+	font-weight: 520;
 	text-transform: uppercase;
-	letter-spacing: 0.14em;
+	letter-spacing: 0.08em;
 	font-size: 0.75rem;
-	line-height: 1;
+	line-height: 1.2;
 }
 
 .lead {
-	font-size: clamp(1.05rem, 1.3vw, 1.32rem);
-	line-height: 1.5;
+	font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+	line-height: 1.58;
 	color: var(--ink-2);
-	max-width: 58ch;
+	max-width: 62ch;
 }
 
 .body-copy {
@@ -147,14 +141,64 @@ body {
 }
 
 .link {
-	color: inherit;
+	color: var(--signal);
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 3px;
 	transition: color 120ms ease;
 }
+
 .link:hover {
-	color: var(--blue);
+	color: var(--accent);
+}
+
+.section {
+	position: relative;
+	padding-block: clamp(56px, 7vh, 88px);
+	border-top: 1px solid var(--line);
+}
+
+.section--alt {
+	background: var(--paper-2);
+}
+
+.panel {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-subtle);
+}
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: var(--radius-sm);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	line-height: 1.2;
+	font-weight: 500;
+}
+
+.badge--ok {
+	background: var(--ok-bg);
+	color: var(--ok-ink);
+}
+
+.badge--warn {
+	background: var(--warn-bg);
+	color: var(--warn-ink);
+}
+
+.badge--p0 {
+	background: var(--p0-bg);
+	color: var(--p0-ink);
+}
+
+.badge--navy {
+	background: var(--accent-soft);
+	color: var(--accent-soft-ink);
 }
 
 .sr-only {
@@ -177,58 +221,22 @@ body {
 	transform: translateY(-220%);
 	background: var(--ink);
 	color: var(--surface);
-	padding: 0.6rem 1rem;
+	padding: 0.55rem 0.95rem;
 	font-size: 0.85rem;
-	border-radius: 999px;
+	border-radius: var(--radius-sm);
 }
+
 .skip-link:focus {
 	transform: translateY(0);
 }
 
-.section {
-	position: relative;
-	padding-block: clamp(72px, 10vh, 128px);
-}
-
-.sticker {
-	filter: drop-shadow(4px 4px 0 var(--ink));
-	transition:
-		transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-		filter 320ms ease;
-}
-
-/* Full-bleed colour masses (Decathlon-style) */
-.section--yellow {
-	background: var(--yellow);
-	--hl: var(--surface);
-}
-
-.section--pink {
-	background: var(--pink);
-	--hl: var(--yellow);
-}
-
-.on-color {
-	--ink-2: #3f434a;
-	--ink-3: #5b6068;
-}
-
-/* Marker highlight on one word of a heading */
-.hl {
-	background: var(--hl);
-	padding: 0 0.1em 0.04em;
-	border-radius: 0.12em;
-	box-decoration-break: clone;
-	-webkit-box-decoration-break: clone;
-}
-
-/* Scroll reveal — content stays visible without JS; the action adds .armed */
+/* Scroll reveal — visible without JS; enhanced with .armed */
 .armed {
 	opacity: 0;
-	transform: translateY(20px);
+	transform: translateY(14px);
 	transition:
-		opacity 620ms cubic-bezier(0.2, 0.7, 0.2, 1),
-		transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+		opacity 480ms cubic-bezier(0.2, 0.7, 0.2, 1),
+		transform 480ms cubic-bezier(0.2, 0.7, 0.2, 1);
 	transition-delay: var(--rd, 0ms);
 }
 
@@ -237,45 +245,9 @@ body {
 	transform: translateY(0);
 }
 
-/* Mask reveal via translate inside an overflow-hidden wrapper — the observed
-   element keeps a real box, so IntersectionObserver can actually see it. */
-[data-reveal='mask'] {
-	overflow: hidden;
-	padding-bottom: 0.24em;
-	margin-bottom: -0.24em;
-}
-
-.armed[data-reveal='mask'] > * {
-	display: block;
-	transform: translateY(110%);
-	transition: transform 820ms cubic-bezier(0.22, 0.8, 0.2, 1);
-	transition-delay: var(--rd, 0ms);
-}
-
-.armed[data-reveal='mask'].in > * {
-	transform: translateY(0);
-}
-
-/* Sticker size tiers */
-.st--s {
-	width: clamp(52px, 4.6vw, 72px);
-}
-
-.st--m {
-	width: clamp(72px, 7vw, 116px);
-}
-
-.st--l {
-	width: clamp(96px, 10.5vw, 172px);
-}
-
 @media (prefers-reduced-motion: reduce) {
 	.armed {
 		opacity: 1;
-		transform: none;
-	}
-
-	.armed[data-reveal='mask'] > * {
 		transform: none;
 	}
 	html {
@@ -287,5 +259,14 @@ body {
 		animation-duration: 0.001ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.001ms !important;
+	}
+}
+
+@media print {
+	body {
+		background: #ffffff;
+	}
+	.no-print {
+		display: none !important;
 	}
 }

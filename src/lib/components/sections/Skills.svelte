@@ -1,196 +1,74 @@
 <script lang="ts">
-	import { skills, skillCategories, levelMeta, sectionMeta } from '$lib/data/portfolio';
+	import { skillGroups } from '$lib/data/portfolio';
 	import SectionHead from '$lib/components/ui/SectionHead.svelte';
-	import Meter from '$lib/components/ui/Meter.svelte';
 	import { reveal } from '$lib/utils/motion';
-
-	const meta = sectionMeta.find((s) => s.id === 'skills')!;
-
-	const groups = skillCategories.map((category) => ({
-		...category,
-		items: skills.filter((skill) => skill.category === category.id)
-	}));
-
-	const legend = [
-		{ level: 'advanced' as const, ...levelMeta.advanced },
-		{ level: 'intermediate' as const, ...levelMeta.intermediate },
-		{ level: 'beginner' as const, ...levelMeta.beginner }
-	];
 </script>
 
-<section id="skills" class="section section--yellow on-color">
+<section id="skills" class="section section--alt">
 	<div class="sheet">
-		<div use:reveal={0} data-reveal="mask">
-			<SectionHead index={meta.index} label={meta.label} title={meta.title} note={meta.note} accent="calibrated" />
-		</div>
+		<SectionHead
+			index="04"
+			label="Technical Stack"
+			title="Tools grouped by production usage"
+			note="No subjective progress bars—every technology below maps directly to shipped client portals, research telemetry, or verified release pipelines."
+		/>
 
-		<div class="board mt-12" use:reveal={80} data-reveal>
-			<div class="strips">
-				{#each groups as group (group.id)}
-					<div class="strip">
-						<p class="strip-head kicker">
-							{group.name}
-							<span class="count mono">{String(group.items.length).padStart(2, '0')}</span>
-						</p>
-						<ul>
-							{#each group.items as skill (skill.name)}
-								<li>
-									<span class="name">
-										{#if skill.primary}<span class="main" title="Daily driver"></span>{/if}
-										{skill.name}
-									</span>
-									<Meter level={levelMeta[skill.level].dots} />
-								</li>
-							{/each}
-						</ul>
-					</div>
-				{/each}
-			</div>
-
-			<div class="legend">
-				<div class="legend-list">
-					{#each legend as item (item.level)}
-						<div class="legend-item">
-							<div class="legend-scale">
-								<Meter level={item.dots} />
-								<span class="mono legend-label">{item.label}</span>
-							</div>
-							<p>{item.hint}</p>
-						</div>
-					{/each}
+		<div class="groups">
+			{#each skillGroups as group (group.id)}
+				<div class="panel group" use:reveal={40} data-reveal>
+					<h3 class="gtitle">{group.title}</h3>
+					<p class="gnote">{group.note}</p>
+					<ul class="items">
+						{#each group.items as item (item)}
+							<li class="mono">{item}</li>
+						{/each}
+					</ul>
 				</div>
-				<p class="legend-note mono">
-					<span class="main"></span>daily driver — first reach, whatever the meter says
-				</p>
-			</div>
+			{/each}
 		</div>
 	</div>
 </section>
 
 <style>
-	.board {
-		background: var(--surface);
-		border: 2px solid var(--ink);
-		border-radius: 20px;
-		box-shadow: var(--shadow-lg);
-		padding: clamp(20px, 3vw, 34px);
-	}
-
-	.strips {
+	.groups {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 30px 28px;
-	}
-
-	.strip-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 10px;
-		border-top: 2px solid var(--ink);
-		padding-top: 10px;
-		color: var(--ink);
-	}
-
-	.count {
-		font-size: 0.6875rem;
-		letter-spacing: 0;
-		color: var(--ink-3);
-	}
-
-	.strip ul {
-		margin-top: 12px;
-	}
-
-	.strip li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 7px 0;
-		border-bottom: 1px dashed #dcdce0;
-	}
-
-	.strip li:last-child {
-		border-bottom: none;
-	}
-
-	.name {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 8px;
-		min-width: 0;
-		font-size: 0.875rem;
-		color: var(--ink);
-	}
-
-	.main {
-		align-self: center;
-		width: 8px;
-		height: 8px;
-		flex: none;
-		border-radius: 2px;
-		background: var(--yellow);
-		border: 1.5px solid var(--ink);
-	}
-
-	.legend {
-		margin-top: 30px;
-		border-top: 2px dashed #dcdce0;
-		padding-top: 22px;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 		gap: 18px;
+		margin-top: 28px;
 	}
 
-	.legend-list {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-		gap: 16px 34px;
+	.group {
+		padding: 20px;
 	}
 
-	.legend-scale {
-		display: flex;
-		align-items: center;
-		gap: 12px;
+	.gtitle {
+		font-size: 1.0625rem;
+		font-weight: 680;
+		color: var(--accent);
 	}
 
-	.legend-label {
-		font-size: 0.6875rem;
-		color: var(--ink);
-	}
-
-	.legend-item p {
+	.gnote {
 		margin-top: 6px;
-		font-size: 0.8125rem;
-		line-height: 1.55;
-		color: var(--ink-3);
-		max-width: 34ch;
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: var(--ink-2);
 	}
 
-	.legend-note {
+	.items {
 		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 0.6875rem;
-		color: var(--ink-3);
+		flex-wrap: wrap;
+		gap: 7px;
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
 	}
 
-	@media (min-width: 768px) {
-		.strips {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-	}
-
-	@media (min-width: 1280px) {
-		.strips {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
-		}
-	}
-
-	@media (max-width: 479px) {
-		.strips {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.items li {
+		padding: 4px 9px;
+		background: var(--paper);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		font-size: 0.78rem;
+		color: var(--ink);
 	}
 </style>

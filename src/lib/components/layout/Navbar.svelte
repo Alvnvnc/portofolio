@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { navItems } from '$lib/data/portfolio';
+	import { navItems, personalInfo } from '$lib/data/portfolio';
 	import { activeSection } from '$lib/stores';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { cn } from '$lib/utils';
-	import Clock from '$lib/components/ui/Clock.svelte';
 	import { goToSection } from '$lib/utils/scroll';
 
 	let { class: className = '' }: { class?: string } = $props();
@@ -12,57 +11,76 @@
 	let open = $state(false);
 	let scrolled = $state(false);
 
-	const isHome = $derived($page.route.id === '/');
+	const routeId = $derived(page.route.id ?? '/');
+	const isHome = $derived(routeId === '/');
 
 	$effect(() => {
-		const onScroll = () => (scrolled = window.scrollY > 20);
+		const onScroll = () => (scrolled = window.scrollY > 12);
 		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
 		return () => window.removeEventListener('scroll', onScroll);
 	});
 
-	function go(event: MouseEvent, href: string) {
+	function isActive(itemId: string): boolean {
+		if (itemId === 'work') return routeId.startsWith('/work');
+		if (itemId === 'engineering') return routeId.startsWith('/engineering');
+		return isHome && $activeSection === itemId;
+	}
+
+	function handleNav(event: MouseEvent, href: string) {
 		open = false;
-		if (isHome) {
-			goToSection(event, href);
-		} else {
-			event.preventDefault();
-			goto(`/${href}`);
+		if (href.startsWith('/#') && isHome) {
+			goToSection(event, href.slice(1));
+			return;
+		}
+		if (href === '/' && isHome) {
+			goToSection(event, '#hero');
+			return;
+		}
+		if (href.startsWith('#')) {
+			if (isHome) goToSection(event, href);
+			else {
+				event.preventDefault();
+				goto(`/${href}`);
+			}
 		}
 	}
 </script>
 
-<header class={cn('topbar', (scrolled || open) && 'solid', className)}>
+<header class={cn('topbar no-print', (scrolled || open) && 'solid', className)}>
 	<div class="sheet bar">
-		<a class="brand display" href="/" onclick={(event) => go(event, '#hero')} aria-label="Alvin Vincent — home">
-			Alvin Vincent
+		<a class="brand" href="/" onclick={(e) => handleNav(e, '/')} aria-label="{personalInfo.displayName} — home">
+			<span class="brand-name">{personalInfo.name}</span>
+			<span class="brand-tag mono">S.Kom. · Go / TS</span>
 		</a>
-
-		<p class="role mono">full-stack developer / backend-deep</p>
 
 		<nav aria-label="Main">
 			{#each navItems as item (item.id)}
 				<a
 					class="nav-link"
-					href={isHome ? item.href : `/${item.href}`}
-					onclick={(event) => go(event, item.href)}
-					aria-current={isHome && $activeSection === item.id ? 'true' : undefined}
+					href={item.href}
+					onclick={(e) => handleNav(e, item.href)}
+					aria-current={isActive(item.id) ? 'page' : undefined}
 				>
 					{item.label}
 				</a>
 			{/each}
 		</nav>
 
-		<div class="meta">
-			<span class="clock mono"><Clock /></span>
-			<a class="cta mono" href={isHome ? '#contact' : '/#contact'} onclick={(event) => go(event, '#contact')}>
-				Hire me
+		<div class="actions">
+			<a
+				class="cv-btn mono"
+				href="/resume"
+				aria-current={routeId.startsWith('/resume') ? 'page' : undefined}
+			>
+				CV / Resume
 			</a>
 			<button
-				class="cta menu mono"
+				type="button"
+				class="menu-btn mono"
 				onclick={() => (open = !open)}
 				aria-expanded={open}
-				aria-label={open ? 'Close menu' : 'Open menu'}
+				aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
 			>
 				{open ? 'Close' : 'Menu'}
 			</button>
@@ -70,24 +88,24 @@
 	</div>
 
 	{#if open}
-		<div class="panel">
+		<div class="mobile-panel">
 			<div class="sheet">
 				<nav aria-label="Mobile">
 					{#each navItems as item, i (item.id)}
 						<a
-							class="panel-link"
-							href={isHome ? item.href : `/${item.href}`}
-							onclick={(event) => go(event, item.href)}
-							aria-current={isHome && $activeSection === item.id ? 'true' : undefined}
+							class="mobile-link"
+							href={item.href}
+							onclick={(e) => handleNav(e, item.href)}
 						>
-							<span class="panel-index mono">{String(i + 1).padStart(2, '0')}</span>
-							{item.label}
+							<span class="mono idx">{String(i + 1).padStart(2, '0')}</span>
+							<span>{item.label}</span>
 						</a>
 					{/each}
+					<a class="mobile-link" href="/resume" onclick={() => (open = false)}>
+						<span class="mono idx">05</span>
+						<span>CV / Resume</span>
+					</a>
 				</nav>
-				<p class="panel-meta mono">
-					<span class="dot"></span>Available for freelance <Clock />
-				</p>
 			</div>
 		</div>
 	{/if}
@@ -99,42 +117,41 @@
 		inset: 0 0 auto 0;
 		z-index: 50;
 		height: var(--topbar-h);
-		border-bottom: 2px solid transparent;
-		transition:
-			background-color 200ms ease,
-			border-color 200ms ease;
+		border-bottom: 1px solid var(--line);
+		background: color-mix(in srgb, var(--paper) 92%, transparent);
+		backdrop-filter: blur(8px);
 	}
 
 	.topbar.solid {
-		background: color-mix(in srgb, var(--paper) 92%, transparent);
-		backdrop-filter: blur(10px);
-		border-bottom-color: var(--ink);
+		border-bottom-color: var(--line-ui);
 	}
 
 	.bar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 20px;
+		gap: 16px;
 		height: var(--topbar-h);
 	}
 
 	.brand {
-		font-size: 1.0625rem;
-		font-weight: 760;
-		color: var(--ink);
+		display: inline-flex;
+		align-items: baseline;
+		gap: 10px;
 		text-decoration: none;
+		color: var(--ink);
 		white-space: nowrap;
-		transition: color 140ms ease;
 	}
 
-	.brand:hover {
-		color: var(--blue);
+	.brand-name {
+		font-weight: 700;
+		font-size: 1.05rem;
+		letter-spacing: -0.02em;
 	}
 
-	.role {
+	.brand-tag {
 		display: none;
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 
@@ -146,137 +163,107 @@
 
 	.nav-link {
 		padding: 6px 12px;
-		border: 2px solid transparent;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		font-weight: 500;
 		color: var(--ink-2);
 		text-decoration: none;
 		transition:
-			color 140ms ease,
-			background-color 140ms ease,
-			border-color 140ms ease;
+			color 120ms ease,
+			background-color 120ms ease;
 	}
 
 	.nav-link:hover {
 		color: var(--ink);
-		background: var(--surface);
-		border-color: var(--ink);
+		background: var(--paper-2);
 	}
 
-	.nav-link[aria-current='true'] {
-		background: var(--yellow);
-		border-color: var(--ink);
-		color: var(--ink);
-		box-shadow: 2px 2px 0 var(--ink);
+	.nav-link[aria-current='page'] {
+		color: var(--accent-soft-ink);
+		background: var(--accent-soft);
+		font-weight: 600;
 	}
 
-	.meta {
+	.actions {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 8px;
 	}
 
-	.clock {
-		display: none;
-		font-size: 0.6875rem;
-		color: var(--ink-3);
-	}
-
-	.cta {
+	.cv-btn {
 		display: inline-flex;
 		align-items: center;
-		border: 2px solid var(--ink);
-		border-radius: 999px;
-		background: var(--yellow);
-		box-shadow: 2px 2px 0 var(--ink);
-		padding: 7px 14px;
+		padding: 7px 12px;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--accent);
+		background: var(--accent);
+		color: var(--surface);
 		font-size: 0.75rem;
-		color: var(--ink);
+		font-weight: 550;
 		text-decoration: none;
+		transition: background-color 140ms ease;
+	}
+
+	.cv-btn:hover {
+		background: var(--ink);
+		border-color: var(--ink);
+	}
+
+	.menu-btn {
+		padding: 7px 11px;
+		border: 1px solid var(--line-ui);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 0.75rem;
 		cursor: pointer;
-		transition:
-			transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
-			box-shadow 160ms ease;
 	}
 
-	.cta:hover {
-		transform: translate(-2px, -2px);
-		box-shadow: 4px 4px 0 var(--ink);
+	.mobile-panel {
+		background: var(--surface);
+		border-bottom: 1px solid var(--line-ui);
 	}
 
-	.panel {
-		background: var(--paper);
-		border-bottom: 2px solid var(--ink);
-	}
-
-	.panel nav {
+	.mobile-panel nav {
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		padding: 8px 0 4px;
+		padding: 8px 0 14px;
 	}
 
-	.panel-link {
+	.mobile-link {
 		display: flex;
 		align-items: baseline;
-		gap: 16px;
-		padding: 14px 0;
-		border-bottom: 1px solid #d4d4d8;
-		font-size: 1.375rem;
-		font-weight: 600;
-		letter-spacing: -0.012em;
+		gap: 14px;
+		padding: 12px 0;
+		border-bottom: 1px solid var(--line);
 		color: var(--ink);
 		text-decoration: none;
+		font-weight: 520;
 	}
 
-	.panel-link[aria-current='true'] {
-		color: var(--blue);
+	.mobile-link:last-child {
+		border-bottom: none;
 	}
 
-	.panel-index {
-		font-size: 0.6875rem;
+	.idx {
+		font-size: 0.75rem;
 		color: var(--ink-3);
 	}
 
-	.panel-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px 20px;
-		padding: 18px 0 22px;
-		font-size: 0.6875rem;
-		color: var(--ink-2);
-	}
-
-	.panel-meta .dot {
-		width: 8px;
-		height: 8px;
-		background: var(--yellow);
-		border: 2px solid var(--ink);
-	}
-
-	@media (min-width: 900px) {
+	@media (min-width: 820px) {
 		nav {
 			display: flex;
 		}
-
-		.menu {
-			display: none;
-		}
-
-		.panel {
+		.menu-btn,
+		.mobile-panel {
 			display: none;
 		}
 	}
 
-	@media (min-width: 1180px) {
-		.role {
-			display: block;
-		}
-
-		.clock {
-			display: block;
+	@media (min-width: 1024px) {
+		.brand-tag {
+			display: inline;
 		}
 	}
 </style>

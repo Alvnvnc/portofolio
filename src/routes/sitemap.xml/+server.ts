@@ -1,22 +1,27 @@
-import { services } from '$lib/data/portfolio';
+import { personalInfo, projects, services } from '$lib/data/portfolio';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async () => {
 	const baseUrl = 'https://alvnvnc.site';
-	const today = new Date().toISOString().split('T')[0];
+	const lastmod = personalInfo.lastVerified;
 
 	const urls = [
-		{
-			loc: `${baseUrl}/`,
-			lastmod: today,
+		{ loc: `${baseUrl}/`, lastmod, changefreq: 'monthly', priority: '1.0' },
+		{ loc: `${baseUrl}/work`, lastmod, changefreq: 'monthly', priority: '0.9' },
+		{ loc: `${baseUrl}/engineering`, lastmod, changefreq: 'monthly', priority: '0.9' },
+		{ loc: `${baseUrl}/resume`, lastmod, changefreq: 'monthly', priority: '0.85' },
+		...projects.map((project) => ({
+			loc: `${baseUrl}/work/${project.slug}`,
+			lastmod,
 			changefreq: 'monthly',
-			priority: '1.0'
-		},
+			priority: project.tier === 'flagship' ? '0.9' : '0.75'
+		})),
+		{ loc: `${baseUrl}/services`, lastmod, changefreq: 'monthly', priority: '0.6' },
 		...services.map((service) => ({
 			loc: `${baseUrl}/services/${service.id}`,
-			lastmod: today,
+			lastmod,
 			changefreq: 'monthly',
-			priority: '0.8'
+			priority: '0.55'
 		}))
 	];
 
@@ -37,7 +42,7 @@ ${urls
 	return new Response(sitemap, {
 		headers: {
 			'Content-Type': 'application/xml',
-			'Cache-Control': 'max-age=3600'
+			'Cache-Control': 'public, max-age=3600'
 		}
 	});
 };

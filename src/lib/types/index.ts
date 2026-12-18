@@ -1,49 +1,131 @@
+export type AudienceLens = 'all' | 'product' | 'devops' | 'iot';
+export type ProjectTier = 'flagship' | 'secondary' | 'lab';
+export type ProjectStatus = 'live' | 'research-archived' | 'prototype';
+export type DiagramKind =
+	| 'dolphin'
+	| 'pome'
+	| 'portal'
+	| 'narvex'
+	| 'nodara'
+	| 'avtp'
+	| 'ghostops';
+
 export interface PersonalInfo {
 	name: string;
+	displayName: string;
 	fullName: string;
-	title: string;
+	headline: string;
 	tagline: string;
 	location: string;
+	origin: string;
+	availability: string;
 	email: string;
-	linkedin?: string;
-	website?: string;
+	github: string;
+	linkedin: string;
+	website: string;
+	lastVerified: string;
 }
 
-export interface Skill {
-	name: string;
-	category: SkillCategory;
-	level: 'beginner' | 'intermediate' | 'advanced' | 'expert';
-	primary?: boolean;
+export interface LensConfig {
+	id: AudienceLens;
+	label: string;
+	kicker: string;
+	headline: string;
+	summary: string;
+	projectOrder: string[];
 }
 
-export type SkillCategory = 'core' | 'database' | 'infrastructure' | 'ai' | 'tools';
+export interface ProofMetric {
+	value: string;
+	label: string;
+	detail: string;
+}
 
-export type ProjectStatus = 'live' | 'field-test' | 'archived';
+export interface ProjectMetric {
+	value: string;
+	label: string;
+}
+
+export interface ProjectDecision {
+	choice: string;
+	alternative: string;
+	rationale: string;
+}
+
+export interface ProjectScreenshot {
+	src: string;
+	alt: string;
+	caption: string;
+	width: number;
+	height: number;
+}
 
 export interface Project {
-	id: string;
+	slug: string;
 	code: string;
 	title: string;
+	subtitle: string;
 	classification: string;
+	tier: ProjectTier;
 	status: ProjectStatus;
-	description: string;
+	statusLabel: string;
+	domains: Exclude<AudienceLens, 'all'>[];
+	period: string;
+	organization: string;
+	role: string;
+	ownershipNote: string;
+	summary: string;
+	metrics: ProjectMetric[];
 	problem: string;
 	architecture: string;
-	keyDecisions: string[];
+	decisions: ProjectDecision[];
+	whatBroke?: string[]; // references AuditFinding.id
+	verification: string[];
+	limitations: string[];
 	techStack: string[];
+	diagramKind?: DiagramKind;
+	screenshots?: ProjectScreenshot[];
 	links?: {
-		demo?: string;
-		docs?: string;
+		live?: string;
+		liveNote?: string;
 	};
+	sourceNote: string;
+}
+
+export interface AuditFinding {
+	id: string;
+	severity: 'P0' | 'OPS' | 'BUG';
+	title: string;
+	system: string;
+	date: string;
+	evidence: string;
+	initialState: string;
+	risk: string;
+	fixAndGuard: string;
+}
+
+export interface ContractRule {
+	id: string;
+	title: string;
+	rule: string;
+	why: string;
+}
+
+export interface VerificationStage {
+	stage: string;
+	title: string;
+	checks: string[];
+	gate: string;
 }
 
 export interface Experience {
 	id: string;
 	company: string;
 	position: string;
+	engagementType: string;
 	period: {
 		start: string;
-		end: string | 'Present';
+		end: string;
 	};
 	location: string;
 	description: string;
@@ -53,45 +135,47 @@ export interface Experience {
 
 export interface Education {
 	institution: string;
+	faculty: string;
 	degree: string;
 	field: string;
 	period: {
 		start: string;
 		end: string;
 	};
-	gpa?: string;
-	achievements?: string[];
+	gpa: string;
+	honors: string;
+	thesisTitle: string;
+	thesisGrade: string;
+	highlights: string[];
 }
 
-export type StickerName =
-	| 'server'
-	| 'database'
-	| 'queue'
-	| 'terminal'
-	| 'cloud'
-	| 'shield'
-	| 'sensor'
-	| 'bolt'
-	| 'chip'
-	| 'star'
-	| 'squiggle'
-	| 'dots';
+export interface Credential {
+	label: string;
+	value: string;
+	detail: string;
+}
+
+export interface SkillGroup {
+	id: 'core' | 'shipped' | 'practices';
+	title: string;
+	note: string;
+	items: string[];
+}
 
 export interface Service {
 	id: string;
 	code: string;
 	title: string;
 	description: string;
-	sticker: StickerName;
 	techStack: string[];
-	longDescription?: string;
-	features?: string[];
-	process?: string[];
-	relatedProjects?: string[];
-	seo?: {
+	longDescription: string;
+	features: string[];
+	process: string[];
+	relatedProjects: string[];
+	seo: {
 		title: string;
 		description: string;
-		keywords?: string[];
+		keywords: string[];
 	};
 }
 
@@ -104,21 +188,4 @@ export interface NavItem {
 export interface Faq {
 	question: string;
 	answer: string;
-}
-
-export type SectionId =
-	| 'hero'
-	| 'about'
-	| 'services'
-	| 'skills'
-	| 'projects'
-	| 'experience'
-	| 'contact';
-
-export interface SectionMeta {
-	id: SectionId;
-	label: string;
-	index: string;
-	title: string;
-	note: string;
 }

@@ -6,59 +6,56 @@
 		label,
 		title,
 		note,
-		accent,
 		class: className = ''
 	}: {
 		index: string;
 		label: string;
 		title: string;
 		note?: string;
-		accent?: string;
 		class?: string;
 	} = $props();
-
-	const markup = $derived(
-		accent && title.includes(accent)
-			? title.replace(accent, `<span class="hl">${accent}</span>`)
-			: title
-	);
 </script>
 
-<header class={cn('max-w-4xl', className)}>
-	<p class="kicker head">
+<header class={cn('sec-head', className)}>
+	<p class="kicker meta">
 		<span class="num mono">{index}</span>
-		<span class="sq"></span>
-		{label}
+		<span class="sep" aria-hidden="true">/</span>
+		<span>{label}</span>
 	</p>
-	<h2
-		class="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.04] font-[650] tracking-[-0.02em] text-ink"
-	>
-		{@html markup}
-	</h2>
+	<h2 class="title display">{title}</h2>
 	{#if note}
-		<p class="lead mt-4">{note}</p>
+		<p class="lead note">{note}</p>
 	{/if}
 </header>
 
 <style>
-	.head {
-		display: flex;
+	.sec-head {
+		max-width: 68ch;
+	}
+
+	.meta {
+		display: inline-flex;
 		align-items: center;
-		gap: 10px;
-		font-stretch: 118%;
-		letter-spacing: 0.1em;
-		color: var(--ink-2);
+		gap: 8px;
+		color: var(--ink-3);
 	}
 
 	.num {
-		font-size: 0.6875rem;
-		letter-spacing: 0;
-		color: var(--blue);
+		color: var(--accent);
+		font-weight: 600;
 	}
 
-	.sq {
-		width: 6px;
-		height: 6px;
-		background: var(--ink-3);
+	.sep {
+		color: var(--line-ui);
+	}
+
+	.title {
+		margin-top: 10px;
+		font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+		color: var(--ink);
+	}
+
+	.note {
+		margin-top: 12px;
 	}
 </style>

@@ -1,18 +1,17 @@
 <script lang="ts">
 	import '../app.css';
 	import { Navbar, Footer } from '$lib/components';
-	import { page } from '$app/stores';
-	import { faqs, personalInfo, services } from '$lib/data/portfolio';
+	import { page } from '$app/state';
+	import { personalInfo } from '$lib/data/portfolio';
 
 	let { children } = $props();
 
 	const SITE = 'https://alvnvnc.site';
-	const isHome = $derived($page.route.id === '/');
+	const isHome = $derived(page.route.id === '/');
 
 	const personId = `${SITE}/#person`;
 	const websiteId = `${SITE}/#website`;
-	const businessId = `${SITE}/#business`;
-	const faqId = `${SITE}/#faq`;
+	const profilePageId = `${SITE}/#profile`;
 
 	const graph = $derived({
 		'@context': 'https://schema.org',
@@ -22,80 +21,60 @@
 				'@id': personId,
 				name: personalInfo.fullName,
 				alternateName: personalInfo.name,
-				jobTitle: 'Full-stack developer',
-				description: `Freelance full-stack developer in ${personalInfo.location}. Backend-deep: Go services, PostgreSQL, IoT data pipelines, SvelteKit interfaces, and production deploys.`,
+				jobTitle: 'Backend-Deep Product & Systems Engineer',
+				description: `${personalInfo.tagline} Based in ${personalInfo.location}.`,
 				url: SITE,
 				email: `mailto:${personalInfo.email}`,
+				alumniOf: {
+					'@type': 'CollegeOrUniversity',
+					name: 'Institut Teknologi Sepuluh Nopember (ITS)',
+					url: 'https://www.its.ac.id'
+				},
 				address: {
 					'@type': 'PostalAddress',
 					addressLocality: 'Surabaya',
 					addressRegion: 'East Java',
 					addressCountry: 'ID'
 				},
-				sameAs: [personalInfo.linkedin].filter(Boolean),
+				sameAs: [personalInfo.linkedin, personalInfo.github].filter(Boolean),
 				knowsAbout: [
 					'Go',
-					'Python',
+					'TypeScript',
+					'Next.js',
+					'SvelteKit',
 					'PostgreSQL',
 					'InfluxDB',
 					'REST API design',
 					'IoT data pipelines',
 					'MQTT',
-					'SvelteKit',
-					'TypeScript',
+					'CoAP',
 					'Docker',
 					'Kubernetes',
 					'CI/CD',
+					'WebGL2',
 					'Clean Architecture'
 				],
-				knowsLanguage: ['English', 'Indonesian']
+				knowsLanguage: ['Indonesian', 'English']
 			},
 			{
 				'@type': 'WebSite',
 				'@id': websiteId,
 				url: SITE,
-				name: 'Alvin Vincent — Freelance Full-Stack Developer',
+				name: 'Alvin Vincent Oswald Reba — Engineering Portfolio',
 				description:
-					'Freelance full-stack developer building complete products end to end: Go APIs, data pipelines, SvelteKit dashboards, and deploys.',
+					'Production case studies, engineering standards, IoT telemetry systems, and verified CV of Alvin Vincent Oswald Reba.',
 				inLanguage: 'en',
 				publisher: { '@id': personId }
 			},
 			...(isHome
 				? [
 						{
-							'@type': 'ProfessionalService',
-							'@id': businessId,
-							name: 'Alvin Vincent — Freelance Full-Stack Development',
-							description:
-								'End-to-end product builds: backend services in Go, data pipelines, SvelteKit interfaces, and production deployment. Based in Surabaya, working remotely worldwide.',
-							url: SITE,
-							image: `${SITE}/images/og-card.png`,
-							provider: { '@id': personId },
-							areaServed: { '@type': 'Place', name: 'Worldwide' },
-							availableLanguage: ['English', 'Indonesian'],
-							knowsAbout: ['Backend development', 'API design', 'IoT systems', 'DevOps'],
-							hasOfferCatalog: {
-								'@type': 'OfferCatalog',
-								name: 'Freelance engineering services',
-								itemListElement: services.map((service) => ({
-									'@type': 'Offer',
-									itemOffered: {
-										'@type': 'Service',
-										name: service.title,
-										description: service.description,
-										url: `${SITE}/services/${service.id}`
-									}
-								}))
-							}
-						},
-						{
-							'@type': 'FAQPage',
-							'@id': faqId,
-							mainEntity: faqs.map((faq) => ({
-								'@type': 'Question',
-								name: faq.question,
-								acceptedAnswer: { '@type': 'Answer', text: faq.answer }
-							}))
+							'@type': 'ProfilePage',
+							'@id': profilePageId,
+							url: `${SITE}/`,
+							name: 'Alvin Vincent Oswald Reba — Backend-Deep Product & Systems Engineer',
+							dateModified: personalInfo.lastVerified,
+							mainEntity: { '@id': personId }
 						}
 					]
 				: [])
@@ -106,55 +85,58 @@
 <svelte:head>
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-	<meta name="author" content="Alvin Vincent Oswald Reba" />
+	<meta name="author" content={personalInfo.fullName} />
 	{#if personalInfo.linkedin}
 		<link rel="me" href={personalInfo.linkedin} />
 	{/if}
-	{#if $page.status < 400}
+	{#if personalInfo.github}
+		<link rel="me" href={personalInfo.github} />
+	{/if}
+	{#if page.status < 400}
 		<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 	{/if}
 
 	{#if isHome}
 		<link rel="canonical" href={`${SITE}/`} />
-		<title>Freelance Full-Stack Developer — Alvin Vincent | Go, APIs & IoT</title>
+		<title>Alvin Vincent Oswald Reba — Backend-Deep Product & Systems Engineer</title>
 		<meta
 			name="description"
-			content="I build complete products end to end: Go APIs, data pipelines, dashboards, deploys that stay up. Freelance full-stack developer — Surabaya, working worldwide."
+			content="Informatics graduate (ITS) building Go backends, PostgreSQL multi-tenant systems, IoT telemetry pipelines, and verified Kubernetes/Docker infrastructure."
 		/>
 		<meta
 			name="keywords"
-			content="freelance full-stack developer, freelance developer Indonesia, Go developer, backend engineer, REST API development, IoT backend, SvelteKit developer, MVP development, remote freelance developer"
+			content="Alvin Vincent Oswald Reba, Backend Engineer, Product Engineer, DevOps Engineer, Go developer, PostgreSQL, Next.js, SvelteKit, IoT MQTT CoAP, Kubernetes, Surabaya"
 		/>
 		<meta name="geo.region" content="ID-JI" />
 		<meta name="geo.placename" content="Surabaya" />
 
-		<meta property="og:title" content="Freelance Full-Stack Developer — Alvin Vincent" />
+		<meta property="og:title" content="Alvin Vincent Oswald Reba — Product & Systems Engineer" />
 		<meta
 			property="og:description"
-			content="Complete products end to end: Go APIs, data pipelines, SvelteKit dashboards, and deploys that stay up. Available for freelance projects worldwide."
+			content="Go backends, PostgreSQL multi-tenant products, IoT telemetry pipelines, and verification-first CI/CD deployments."
 		/>
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content="profile" />
 		<meta property="og:url" content={`${SITE}/`} />
-		<meta property="og:site_name" content="Alvin Vincent — Freelance Full-Stack Developer" />
+		<meta property="og:site_name" content="Alvin Vincent — Engineering Portfolio" />
 		<meta property="og:image" content={`${SITE}/images/og-card.png`} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta
 			property="og:image:alt"
-			content="Alvin Vincent — freelance full-stack developer: Go APIs, data pipelines, SvelteKit dashboards, deploys"
+			content="Alvin Vincent Oswald Reba — Backend-Deep Product & Systems Engineer"
 		/>
 		<meta property="og:locale" content="en_US" />
 
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Freelance Full-Stack Developer — Alvin Vincent" />
+		<meta name="twitter:title" content="Alvin Vincent Oswald Reba — Product & Systems Engineer" />
 		<meta
 			name="twitter:description"
-			content="Go APIs, data pipelines, SvelteKit dashboards, and deploys that stay up. Available for freelance projects worldwide."
+			content="Production case studies across Go APIs, multi-tenant MIS, IoT ingestion, and container infrastructure."
 		/>
 		<meta name="twitter:image" content={`${SITE}/images/og-card.png`} />
 		<meta
 			name="twitter:image:alt"
-			content="Alvin Vincent — freelance full-stack developer, backend-deep"
+			content="Alvin Vincent Oswald Reba — Backend-Deep Product & Systems Engineer"
 		/>
 	{/if}
 
@@ -175,8 +157,27 @@
 
 <style>
 	.page {
-		display: flex;
 		min-height: 100vh;
+		display: flex;
 		flex-direction: column;
+	}
+
+	.skip-link {
+		position: fixed;
+		top: -100px;
+		left: 14px;
+		z-index: 200;
+		background: var(--accent);
+		color: #ffffff;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		padding: 10px 14px;
+		border-radius: var(--radius-sm);
+		text-decoration: none;
+		transition: top 120ms ease;
+	}
+
+	.skip-link:focus {
+		top: 14px;
 	}
 </style>

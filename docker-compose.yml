@@ -1,17 +1,5 @@
-# Deploy portofolio di VPS tuca (43.228.214.64).
-#
-# Publik lewat Traefik (127.0.0.1:80) <- dua Cloudflare Tunnel yang sudah ada
-# di host ini:
-#   - alvnvnc.site              : tunnel "portofolio-prod-20260611" (bede2f17),
-#                                 profil /home/alvn/.cloudflared-alvnvnc/
-#   - portofolio.pavernor.tech  : tunnel "pavernor" (7afc71db), wildcard
-#                                 *.pavernor.tech -> Traefik
-#
-# Container TIDAK membuka port ke host. Satu-satunya jalan masuk adalah
-# Traefik lewat network "traefik". Tunnel sengaja dijalankan sebagai systemd
-# user unit di host (cloudflared-alvnvnc.service / cloudflared-pavernor.service),
-# bukan sebagai container compose, supaya restart situs tidak memutus tunnel
-# yang dipakai situs lain.
+# Production portfolio deployment behind Traefik reverse proxy.
+# Traffic arrives from Cloudflare Tunnels terminating at the shared "traefik" Docker network.
 services:
   portofolio-web:
     build:
@@ -20,6 +8,13 @@ services:
     image: portofolio-web:local
     container_name: portofolio-web
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       - PORT=4782
       - HOST=0.0.0.0
@@ -27,8 +22,6 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik
-      # Apex + domain cadangan melayani konten; www dialihkan permanen ke apex
-      # supaya tidak ada dua URL untuk konten yang sama.
       - traefik.http.routers.portofolio.entrypoints=web
       - traefik.http.routers.portofolio.rule=Host(`alvnvnc.site`) || Host(`portofolio.pavernor.tech`)
       - traefik.http.services.portofolio.loadbalancer.server.port=4782

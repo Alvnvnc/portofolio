@@ -1,38 +1,33 @@
-# sv
+# alvnvnc.site — Engineering Portfolio
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Personal engineering portfolio and case-study repository for **Alvin Vincent Oswald Reba** (Backend-Deep Product, DevOps & IoT Systems Engineer).
 
-## Creating a project
+## Stack
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **Framework:** SvelteKit 5 + TypeScript (`strict: true`) + `@sveltejs/adapter-node`
+- **Styling:** Tailwind CSS v4 + custom Tamed Blueprint-Editorial (`#F7F7F5` / `#1E3A5F` / `#002FA7`) design tokens
+- **3D Visuals:** Lazy-loaded Three.js WebGL2 procedural topology pipeline (Ortho Scene FBO + 128×128 Ping-Pong Trail FBO + Ordered 8×8 Bayer Dither shader) with `prefers-reduced-motion` SVG fallback
+
+## Routes
+
+- `/` — Hub landing with role lens switcher (`?lens=all|product|devops|iot`), 3D topology viewport, flagship case studies, engineering preview, experience, skills, and contact
+- `/work` — Filterable catalog of all 8 systems across Flagship, Secondary, and Lab tiers
+- `/work/[slug]` — Structured engineering case studies (architecture, tradeoffs, audit findings, verification evidence, limitations)
+- `/engineering` — Repository contracts (`CLAUDE.md`), 4-stage CI/CD verification gates, filterable incident/audit log, and AI verification discipline
+- `/resume` — Single-Source-of-Truth ATS resume with role highlight focus and print-ready CSS (`Print / Save PDF`)
+- `/services`, `/services/[slug]` — Secondary consulting and contract capabilities
+
+## Local Development
 
 ```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm ci
+npm run check
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
-
-To create a production version of your app:
+## Production Build
 
 ```sh
 npm run build
+PORT=4782 HOST=0.0.0.0 node build
 ```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

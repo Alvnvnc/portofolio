@@ -1,0 +1,907 @@
+<script lang="ts">
+	/**
+	 * Section-section lanjutan landing page, mengikuti peta halaman referensi
+	 * (aspensearch.com, 1440x900, tinggi total 10.848px):
+	 *
+	 *   hero band 1845 · intro 979 · metrics 1000 · standards 1728
+	 *   who-we-are 1426 · roles 1181 · team 749 · closing 1380 · footer 840
+	 *
+	 * Pola grid, token warna, dan pembagian kolom mengikuti hasil ukur yang
+	 * sama dengan hero: hairline 1px berwarna ink, sel solid atau transparan
+	 * (transparan = jendela ke kanvas 3D di belakang).
+	 */
+	import {
+		engineeringContracts,
+		verificationStages,
+		auditFindings,
+		experiences,
+		services,
+		projects,
+		proofMetrics,
+		skillGroups,
+		education,
+		credentials,
+		personalInfo
+	} from '$lib/data/portfolio';
+
+	const intro = proofMetrics.slice(0, 2);
+	const bigMetrics = proofMetrics.slice(0, 3);
+	const testimonialSource = projects[0];
+	const roles = experiences;
+	const topServices = services.slice(0, 3);
+	const contracts = engineeringContracts;
+	const stages = verificationStages;
+	const findings = auditFindings;
+	const skills = skillGroups;
+	const educationList = education;
+	const creds = credentials;
+</script>
+
+<!-- ============ INTRO (979px): pernyataan panjang, 2 kolom ============ -->
+<section class="band intro" aria-labelledby="intro-head">
+	<div class="c solid">
+		<h2 id="intro-head" class="mono kicker">Approach</h2>
+			<p class="lede">
+			{personalInfo.tagline}
+		</p>
+	</div>
+	<div class="c grey">
+		<p class="mono kicker">Stack</p>
+		<ul class="skill-list">
+			{#each skills as group (group.title)}
+				<li>
+					<span class="skill-title">{group.title}</span>
+					<span class="mono skill-items">{group.items.join(' · ')}</span>
+				</li>
+			{/each}
+		</ul>
+	</div>
+	<div class="c solid">
+		<p class="body-copy">
+			I build systems where the boundary between layers is enforced by tests, not by
+			convention. Go backends with explicit repository contracts, PostgreSQL schemas with
+			reversible migrations, and release pipelines that run real-database integration checks
+			before anything reaches production. The work below is measured, not described: every
+			number comes from a system that is still running.
+		</p>
+		<ul class="facts">
+			{#each intro as m (m.label)}
+				<li>
+					<span class="mono fact-label">{m.label}</span>
+					<span class="fact-value">{m.value}</span>
+				</li>
+			{/each}
+		</ul>
+	</div>
+</section>
+
+<!-- ============ METRICS (1000px): angka besar + sel mint ============ -->
+<section class="band metrics" aria-labelledby="metrics-head">
+	<div class="c window" aria-hidden="true"></div>
+	<div class="c solid">
+		<h2 id="metrics-head" class="mono kicker">Verified</h2>
+	</div>
+	<div class="c accent">
+		<ul class="metric-list">
+			{#each bigMetrics as m (m.label)}
+				<li>
+					<span class="mono">{m.label}</span>
+					<strong>{m.value}</strong>
+				</li>
+			{/each}
+		</ul>
+	</div>
+	<div class="c solid">
+		<p class="mono kicker">Failures found before release</p>
+		<ul class="findings">
+			{#each findings.slice(0, 4) as f (f.title)}
+				<li>
+					<span class="finding-title">{f.title}</span>
+					<span class="mono finding-impact">{f.risk}</span>
+				</li>
+			{/each}
+		</ul>
+	</div>
+	<div class="c grey">
+		<p class="mono kicker">Last verified</p>
+		<p class="mono stamp">{personalInfo.lastVerified}</p>
+		<p class="mono kicker" style="margin-top:28px">Education</p>
+		{#each educationList as ed (ed.institution)}
+			<p class="edu">{ed.degree}<br /><span class="mono">{ed.institution}</span></p>
+		{/each}
+	</div>
+</section>
+
+<!-- ============ STANDARDS (1728px): kolom kiri sticky, 12 kontrak bergulir ============ -->
+<section class="band standards" aria-labelledby="std-head">
+	<div class="c grey sticky-left">
+		<h2 id="std-head" class="big-title">Standards<br />enforced<br />by CI.</h2>
+		<p class="mono note">
+			Twelve contracts that fail the build, not the reviewer. Each one exists because a
+			real defect got through without it.
+		</p>
+	</div>
+	<ol class="scroll-right contracts-list">
+		{#each contracts as item, i (item.id)}
+			<li>
+				<div class="contract-row">
+					<span class="mono contract-idx">{String(i + 1).padStart(2, '0')}</span>
+					<span class="contract-name">{item.title}</span>
+					<span class="mono contract-why">{item.why}</span>
+				</div>
+			</li>
+		{/each}
+	</ol>
+</section>
+
+<!-- ============ WHO WE ARE (1426px): quote besar di sel gelap ============ -->
+<section class="band who" aria-labelledby="who-head">
+	<div class="c solid">
+		<h2 id="who-head" class="mono kicker">How I work</h2>
+		<p class="statement">
+			Architecture decisions are cheap to make and expensive to reverse. So I make the
+			reversible ones first, measure them, and only then commit to the shape of the system.
+		</p>
+	</div>
+	<div class="c window" aria-hidden="true"></div>
+	<div class="c dark">
+		<p class="quote">
+			&ldquo;{testimonialSource?.ownershipNote ?? personalInfo.tagline}&rdquo;
+		</p>
+		<p class="mono quote-by">{personalInfo.name} &middot; {personalInfo.location}</p>
+	</div>
+	<div class="c solid">
+		<p class="mono kicker">Verification pipeline</p>
+		<ol class="pipeline">
+			{#each stages as stage, i (stage.title)}
+				<li>
+					<span class="mono pipe-idx">{String(i + 1).padStart(2, '0')}</span>
+					<span class="pipe-title">{stage.title}</span>
+					<span class="mono pipe-detail">{stage.gate}</span>
+				</li>
+			{/each}
+		</ol>
+	</div>
+	<div class="c grey">
+		<p class="mono kicker">Credentials &amp; education</p>
+		<ul class="creds">
+			{#each creds as c (c.label)}
+				<li>
+					<span class="mono cred-label">{c.label}</span>
+					<span class="cred-value">{c.value}</span>
+					<span class="mono cred-meta">{c.detail}</span>
+				</li>
+			{/each}
+			{#each educationList as ed (ed.institution)}
+				<li>
+					<span class="mono cred-label">{ed.period.start} – {ed.period.end}</span>
+					<span class="cred-value">{ed.degree}</span>
+					<span class="mono cred-meta">{ed.institution} · {ed.field}</span>
+				</li>
+			{/each}
+		</ul>
+	</div>
+</section>
+
+<!-- ============ ROLES (1181px): tiga kolom peran ============ -->
+<section class="band roles" aria-labelledby="roles-head">
+	<div class="c solid">
+		<h2 id="roles-head" class="big-title">Where I have<br />done the work.</h2>
+	</div>
+	{#each roles as role (role.id)}
+		<div class="c role-cell">
+			<p class="mono kicker">{role.period.start} &ndash; {role.period.end}</p>
+			<p class="role-title">{role.position}</p>
+			<p class="mono role-org">{role.company}</p>
+			<ul class="role-points">
+				{#each role.achievements.slice(0, 2) as point (point)}
+					<li>{point}</li>
+				{/each}
+			</ul>
+		</div>
+	{/each}
+	<div class="c dark role-cta">
+		<p class="mono kicker">Full history</p>
+		<p class="role-title">Every role, every contract, in one document.</p>
+		<a class="cta mono" href="/resume">
+			<span>Open the resume</span>
+			<span aria-hidden="true">&#8594;</span>
+		</a>
+	</div>
+</section>
+
+<!-- ============ TEAM / SERVICES (749px) ============ -->
+<section class="band team" aria-labelledby="team-head">
+	<div class="c solid">
+		<h2 id="team-head" class="mono kicker">What I take on</h2>
+		<div class="team-list">
+			{#each topServices as service (service.id)}
+				<a class="team-row" href={`/services/${service.id}`}>
+					<span class="mono team-code">{service.code}</span>
+					<span class="team-name">{service.title}</span>
+					<span class="mono team-go" aria-hidden="true">&#8594;</span>
+				</a>
+			{/each}
+		</div>
+	</div>
+	<div class="c window" aria-hidden="true"></div>
+	<div class="c grey">
+		<h3 class="big-title small">Small scope.<br />High signal.</h3>
+		<p class="mono note">
+			One slice per pull request, verified against a real database before it ships.
+		</p>
+		<ul class="stages">
+			{#each stages as stage (stage.title)}
+				<li><span class="mono">{stage.title}</span></li>
+			{/each}
+		</ul>
+		<p class="mono kicker" style="margin-top:32px">Credentials</p>
+		<ul class="creds">
+			{#each creds as c (c.label)}
+				<li><span class="mono">{c.label}</span><span class="mono cred-meta">{c.value}</span></li>
+			{/each}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.band {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1px;
+		/* WAJIB transparan. Sebelumnya di sini `var(--rule)` (#232323), sehingga
+		   sel .window yang transparan menampilkan latar band yang gelap — bukan
+		   kanvas 3D di belakangnya. Itu sebabnya jendela tampak kotak hitam. */
+		background: transparent;
+		border-bottom: 1px solid var(--rule);
+		align-items: stretch;
+	}
+
+	.c {
+		min-width: 0;
+		padding: 20px;
+		background: var(--paper);
+	}
+
+	.window {
+		background: transparent;
+		padding: 0;
+		min-height: 200px;
+	}
+
+	.solid {
+		background: var(--paper);
+	}
+
+	.dark {
+		background: var(--cell-dark);
+		color: #ffffff;
+	}
+
+	.accent {
+		background: var(--cell-accent);
+		color: var(--ink);
+	}
+
+	.grey {
+		background: var(--grey-cell);
+	}
+
+	.kicker {
+		margin: 0 0 14px;
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.dark .kicker {
+		color: #b9b9b9;
+	}
+
+	.lede {
+		margin: 0;
+		font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+	}
+
+	.body-copy {
+		margin: 0;
+		max-width: 62ch;
+		font-size: 1.0625rem;
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.facts {
+		margin: 28px 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 28px;
+	}
+
+	.facts li {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.fact-label {
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.fact-value {
+		font-size: 1.5rem;
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+
+	.metric-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 22px;
+	}
+
+	.metric-list li {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.metric-list span {
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-2);
+	}
+
+	.metric-list strong {
+		font-size: clamp(2rem, 4.4vw, 3.4rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: -0.035em;
+	}
+
+	.stamp {
+		margin: 0;
+		font-size: 1.1rem;
+	}
+
+	.big-title {
+		margin: 0;
+		font-size: clamp(2rem, 5vw, 4rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: -0.04em;
+		text-transform: uppercase;
+	}
+
+	.big-title.small {
+		font-size: clamp(1.6rem, 3vw, 2.4rem);
+	}
+
+	.note {
+		margin: 20px 0 0;
+		max-width: 44ch;
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		letter-spacing: 0.01em;
+		color: var(--ink-2);
+	}
+
+	.scroll-right {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		background: var(--rule);
+	}
+
+	.scroll-right li {
+		background: var(--paper);
+	}
+
+	.client-row {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 6px 16px;
+		padding: 28px 20px;
+		text-decoration: none;
+		color: var(--ink);
+	}
+
+	.client-code {
+		grid-column: 1 / -1;
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.client-name {
+		font-size: clamp(1.25rem, 2vw, 1.7rem);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	.client-sub {
+		grid-column: 1 / -1;
+		font-size: 0.95rem;
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+
+	.client-go {
+		font-size: 1.2rem;
+	}
+
+	.client-row:hover {
+		background: var(--cell-dark);
+		color: #ffffff;
+	}
+
+	.client-row:hover .client-sub,
+	.client-row:hover .client-code {
+		color: #c9c9c9;
+	}
+
+	.statement {
+		margin: 0;
+		font-size: clamp(1.25rem, 2vw, 1.75rem);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	.quote {
+		margin: 0;
+		font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+		line-height: 1.24;
+		letter-spacing: -0.02em;
+	}
+
+	.quote-by {
+		margin: 20px 0 0;
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #b9b9b9;
+	}
+
+	.contracts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 20px;
+	}
+
+	.contracts li {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		border-top: 1px solid var(--rule);
+		padding-top: 12px;
+	}
+
+	.contract-title {
+		font-size: 1.05rem;
+		letter-spacing: -0.01em;
+	}
+
+	.contract-rule {
+		font-size: 0.72rem;
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.role-cell {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.role-title {
+		margin: 0;
+		font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+		line-height: 1.12;
+		letter-spacing: -0.02em;
+	}
+
+	.role-org {
+		margin: 0;
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.role-points {
+		margin: 8px 0 0;
+		padding-left: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.team-list {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		background: var(--rule);
+		margin-top: 8px;
+	}
+
+	.team-row {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 4px 12px;
+		padding: 16px 0;
+		background: var(--paper);
+		text-decoration: none;
+		color: var(--ink);
+	}
+
+	.team-code {
+		grid-column: 1 / -1;
+		font-size: 0.68rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.team-name {
+		font-size: 1.05rem;
+		letter-spacing: -0.01em;
+	}
+
+	.team-go {
+		font-size: 1rem;
+	}
+
+	.stages {
+		margin: 20px 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 20px;
+	}
+
+	.stages li span {
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-2);
+	}
+
+	.skill-list,
+	.findings,
+	.creds {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.skill-list li,
+	.findings li,
+	.creds li {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		border-top: 1px solid var(--rule);
+		padding-top: 10px;
+	}
+
+	.skill-title,
+	.finding-title {
+		font-size: 1rem;
+		letter-spacing: -0.01em;
+	}
+
+	.skill-items,
+	.finding-impact,
+	.cred-meta {
+		font-size: 0.7rem;
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.edu {
+		margin: 0 0 10px;
+		font-size: 0.95rem;
+		line-height: 1.3;
+	}
+
+	.edu .mono {
+		font-size: 0.7rem;
+		color: var(--ink-3);
+	}
+
+	.contracts-list {
+		background: var(--rule);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	.contracts-list li {
+		background: var(--paper);
+	}
+
+	.contract-row {
+		display: grid;
+		grid-template-columns: 48px 1fr;
+		gap: 6px 16px;
+		padding: 24px 20px;
+	}
+
+	.contract-idx {
+		font-size: 0.75rem;
+		color: var(--ink-3);
+	}
+
+	.contract-name {
+		font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+	}
+
+	.contract-why {
+		grid-column: 2;
+		font-size: 0.72rem;
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.pipeline {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.pipeline li {
+		display: grid;
+		grid-template-columns: 36px 1fr;
+		gap: 4px 12px;
+		border-top: 1px solid var(--rule);
+		padding-top: 10px;
+	}
+
+	.pipe-idx {
+		font-size: 0.72rem;
+		color: var(--ink-3);
+	}
+
+	.pipe-title {
+		font-size: 1rem;
+		letter-spacing: -0.01em;
+	}
+
+	.pipe-detail {
+		grid-column: 2;
+		font-size: 0.7rem;
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.creds li {
+		border-top: 1px solid var(--rule);
+		padding-top: 10px;
+	}
+
+	.cred-label {
+		display: block;
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.cred-value {
+		display: block;
+		font-size: 1rem;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		margin-top: 2px;
+	}
+
+	.creds .cred-meta {
+		display: block;
+		font-size: 0.7rem;
+		line-height: 1.45;
+		color: var(--ink-3);
+		margin-top: 2px;
+	}
+
+	.role-cta {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.role-cta .role-title {
+		color: #ffffff;
+	}
+
+	.role-cta .cta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 36px;
+		padding: 0 12px;
+		border: 1px solid #ffffff;
+		color: #ffffff;
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+
+	.role-cta .cta:hover {
+		background: #ffffff;
+		color: var(--cell-dark);
+	}
+
+	@media (min-width: 900px) {
+		.band {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			/* Tinggi minimum per section, dari ukur referensi (diskala 0.93):
+			   intro 910, metrics 930, standards 1607, who 1326, roles 1098, team 696. */
+			grid-auto-rows: minmax(0, 1fr);
+		}
+
+		/* Penempatan eksplisit: setiap band mengisi penuh 4 kolom, tanpa slot hampa. */
+		.intro > :nth-child(1) {
+			grid-column: 1 / 3;
+		}
+		.intro > :nth-child(2) {
+			grid-column: 3 / 5;
+		}
+		.intro > :nth-child(3) {
+			grid-column: 1 / 5;
+		}
+
+		.metrics > :nth-child(1) {
+			grid-column: 1 / 2;
+		}
+		.metrics > :nth-child(2) {
+			grid-column: 2 / 3;
+		}
+		.metrics > :nth-child(3) {
+			grid-column: 3 / 5;
+		}
+		.metrics > :nth-child(4) {
+			grid-column: 1 / 3;
+		}
+		.metrics > :nth-child(5) {
+			grid-column: 3 / 5;
+		}
+
+		.who > :nth-child(1) {
+			grid-column: 1 / 3;
+		}
+		.who > :nth-child(2) {
+			grid-column: 3 / 5;
+		}
+		.who > :nth-child(3) {
+			grid-column: 1 / 5;
+		}
+		.who > :nth-child(4) {
+			grid-column: 1 / 3;
+		}
+		.who > :nth-child(5) {
+			grid-column: 3 / 5;
+		}
+
+		.roles > :nth-child(1) {
+			grid-column: 1 / 5;
+		}
+		.roles > :nth-child(2) {
+			grid-column: 1 / 3;
+		}
+		.roles > :nth-child(3) {
+			grid-column: 3 / 5;
+		}
+		.roles > :nth-child(4) {
+			grid-column: 1 / 3;
+		}
+		.roles > :nth-child(5) {
+			grid-column: 3 / 5;
+		}
+
+		.team > :nth-child(1) {
+			grid-column: 1 / 3;
+		}
+		.team > :nth-child(2) {
+			grid-column: 3 / 5;
+		}
+		.team > :nth-child(3) {
+			grid-column: 1 / 5;
+		}
+
+		.standards > :nth-child(1) {
+			grid-column: 1 / 3;
+		}
+		.standards > :nth-child(2) {
+			grid-column: 3 / 5;
+		}
+
+		.intro {
+			min-height: 910px;
+		}
+
+		.metrics {
+			min-height: 930px;
+		}
+
+		.who {
+			min-height: 1326px;
+		}
+
+		.roles {
+			min-height: 1098px;
+		}
+
+		.team {
+			min-height: 696px;
+		}
+
+		.span-1 {
+			grid-column: span 1;
+		}
+
+		.span-2 {
+			grid-column: span 2;
+		}
+
+		.span-4 {
+			grid-column: span 4;
+		}
+
+		/* sticky scroll: kolom kiri menempel, kanan bergulir (pola referensi) */
+		.standards {
+			align-items: start;
+		}
+
+		.sticky-left {
+			position: sticky;
+			top: var(--topbar-h);
+			height: calc(100svh - var(--topbar-h));
+			max-height: calc(100svh - var(--topbar-h));
+			overflow: hidden;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+
+
+
+
+
+		.contracts {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+</style>

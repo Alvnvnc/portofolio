@@ -16,12 +16,13 @@
 	 * /resume yang memuatnya, dan sel-sel di bawah ini mengarahkan ke sana.
 	 */
 	import { personalInfo, proofMetrics, projects, experiences } from '$lib/data/portfolio';
+	import LandingSections from '$lib/components/sections/LandingSections.svelte';
 
 	const featured = projects.slice(0, 3);
 	const latest = experiences[0];
 	const liveCount = proofMetrics[0]?.value ?? '3 live';
 	const topMetrics = proofMetrics.slice(0, 3);
-	const workList = projects.slice(0, 4);
+	const workList = projects;
 </script>
 
 <section class="sheet" aria-labelledby="hero-name">
@@ -105,11 +106,14 @@
 					<span class="mono pinned__code">{project.classification}</span>
 					<span class="pinned__name">{project.title}</span>
 					<span class="mono pinned__go" aria-hidden="true">&#8594;</span>
+					<span class="pinned__sub">{project.subtitle}</span>
 				</a>
 			</li>
 		{/each}
 	</ul>
 </section>
+
+<LandingSections />
 
 <style>
 	/*
@@ -399,6 +403,17 @@
 		font-size: 1.1rem;
 	}
 
+	.pinned__sub {
+		grid-column: 1 / -1;
+		font-size: 0.9rem;
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+
+	.pinned__row:hover .pinned__sub {
+		color: #c9c9c9;
+	}
+
 	.pinned__row:hover {
 		background: var(--cell-dark);
 		color: #ffffff;
@@ -424,7 +439,6 @@
 		}
 
 		.pinned__right li {
-			min-height: 46svh;
 			display: flex;
 		}
 

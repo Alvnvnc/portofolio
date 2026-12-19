@@ -530,15 +530,124 @@ void main() {
 	outColor = vec4(clamp(prev + splat, 0.0, 1.0));
 }`;
 
+const FRAG_FIELD = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform float uTime;
+uniform float uAspect;
+out vec4 outColor;
+
+float hash(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += vec2(dot(p, p + 45.32));
+	return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) {
+		v += a * noise(p);
+		p = p * 2.03 + 17.0;
+		a *= 0.5;
+	}
+	return v;
+}
+void main() {
+	vec2 p = vUv * vec2(uAspect, 1.0) * 2.6;
+	float t = uTime * 0.05;
+	// Domain warp: koordinat digeser dua fBm lain yang bergerak berlawanan arah.
+	vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));
+	float h = fbm(p + 1.9 * q + vec2(t * 0.6, -t * 0.4));
+	outColor = vec4(h, 0.0, 0.0, 1.0);
+}`;
+
+const FRAG_SPLAT = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTarget;
+uniform float uAspect;
+uniform vec2 uPoint;
+uniform vec3 uValue;
+uniform float uRadius;
+out vec4 outColor;
+void main() {
+	vec2 d = vUv - uPoint;
+	d.x *= uAspect;
+	vec3 base = texture(uTarget, vUv).xyz;
+	outColor = vec4(base + uValue * exp(-dot(d, d) / uRadius), 1.0);
+}`;
+
+const FRAG_CURL = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uVelocity;
+uniform vec2 uTexel;
+out vec4 outColor;
+void main() {
+	float l = texture(uVelocity, vUv - vec2(uTexel.x, 0.0)).y;
+	float r = texture(uVelocity, vUv + vec2(uTexel.x, 0.0)).y;
+	float b = texture(uVelocity, vUv - vec2(0.0, uTexel.y)).x;
+	float t = texture(uVelocity, vUv + vec2(0.0, uTexel.y)).x;
+	outColor = vec4(0.5 * (r - l - t + b), 0.0, 0.0, 1.0);
+}`;
+
+const FRAG_VORTICITY = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uVelocity;
+uniform sampler2D uCurl;
+uniform vec2 uTexel;
+uniform float uStrength;
+uniform float uDt;
+out vec4 outColor;
+void main() {
+	float l = texture(uCurl, vUv - vec2(uTexel.x, 0.0)).x;
+	float r = texture(uCurl, vUv + vec2(uTexel.x, 0.0)).x;
+	float b = texture(uCurl, vUv - vec2(0.0, uTexel.y)).x;
+	float t = texture(uCurl, vUv + vec2(0.0, uTexel.y)).x;
+	float c = texture(uCurl, vUv).x;
+	// Vorticity confinement: F = omega * (d|omega|/dy, -d|omega|/dx), sumbu y ke atas.
+	vec2 force = vec2(abs(t) - abs(b), abs(l) - abs(r));
+	force /= length(force) + 0.0001;
+	force *= uStrength * c;
+	vec2 v = texture(uVelocity, vUv).xy + force * uDt;
+	outColor = vec4(clamp(v, -1.0, 1.0), 0.0, 1.0);
+}`;
+
+const FRAG_ADVECT = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uVelocity;
+uniform sampler2D uSource;
+uniform float uDt;
+uniform float uDissipation;
+out vec4 outColor;
+void main() {
+	vec2 coord = vUv - texture(uVelocity, vUv).xy * uDt;
+	outColor = texture(uSource, coord) * uDissipation;
+}`;
+
 const FRAG_COMPOSITE = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D tScene;
-uniform sampler2D tTrail;
+uniform sampler2D tDye;
+uniform sampler2D tField;
 uniform vec2 uResolution;
 uniform float uCell;
 uniform float uGrid;
 uniform float uSplit;
+uniform float uFieldDensity;
 uniform vec3 uPaper;
 uniform vec3 uNavy;
 uniform vec3 uInk;
@@ -570,21 +679,30 @@ void main() {
 	vec2 cell = floor(fragPx / uCell);
 	float t = bayer8(cell);
 	vec4 scene = texture(tScene, vUv);
-	float trail = texture(tTrail, vUv).r;
+	float dye = texture(tDye, vUv).r;
 
 	// Gradien jejak (per texel 128) melengkungkan garis grid dan badan objek.
 	vec2 tx = vec2(1.0 / 128.0);
 	vec2 grad = vec2(
-		texture(tTrail, vUv + vec2(tx.x, 0.0)).r - texture(tTrail, vUv - vec2(tx.x, 0.0)).r,
-		texture(tTrail, vUv + vec2(0.0, tx.y)).r - texture(tTrail, vUv - vec2(0.0, tx.y)).r
+		texture(tDye, vUv + vec2(tx.x, 0.0)).r - texture(tDye, vUv - vec2(tx.x, 0.0)).r,
+		texture(tDye, vUv + vec2(0.0, tx.y)).r - texture(tDye, vUv - vec2(0.0, tx.y)).r
 	);
 
 	if (scene.a < 0.5) {
 		vec2 g = mod(fragPx - grad * 768.0, uGrid);
 		float grid = max(step(g.x, 1.0), step(g.y, 1.0));
 		vec3 bg = mix(uPaper, uGridLine, grid * 0.45);
-		// Offset kecil agar trail = 0 tidak meninggalkan titik pada sel Bayer bernilai 0.
-		float wake = smoothstep(0.02, 0.6, trail) * 0.45 - 0.002;
+		// Medan fBm: titik navy jarang di "bukit" medan, reda di sekitar objek.
+		vec2 o = vec2(10.0) / uResolution;
+		float nearObject = max(
+			max(texture(tScene, vUv + vec2(o.x, 0.0)).a, texture(tScene, vUv - vec2(o.x, 0.0)).a),
+			max(texture(tScene, vUv + vec2(0.0, o.y)).a, texture(tScene, vUv - vec2(0.0, o.y)).a)
+		);
+		float hill = smoothstep(0.47, 0.95, texture(tField, vUv).r);
+		float dens = hill * uFieldDensity * (1.0 - nearObject) - 0.002;
+		bg = mix(bg, uNavy, step(t, dens));
+		// Offset kecil agar nilai 0 tidak meninggalkan titik pada sel Bayer bernilai 0.
+		float wake = smoothstep(0.02, 0.6, dye) * 0.5 - 0.002;
 		bg = mix(bg, uSignal, step(t, wake));
 		outColor = vec4(bg, 1.0);
 		return;
@@ -592,11 +710,11 @@ void main() {
 
 	vec2 bodyUv = clamp((cell + 0.5) * uCell / uResolution + grad * 0.06, vec2(0.0), vec2(1.0));
 	vec4 body = texture(tScene, bodyUv);
-	float lum = clamp(body.r + trail * 0.12, 0.0, 1.0);
+	float lum = clamp(body.r + dye * 0.12, 0.0, 1.0);
 	lum = mix(lum, lum * 0.6 + 0.4, body.b * 0.5);
 	lum = min(lum, 0.9);
 	vec3 col = ramp(lum, t);
-	col = mix(col, uSignal, smoothstep(0.15, 0.85, trail) * 0.25);
+	col = mix(col, uSignal, smoothstep(0.15, 0.85, dye) * 0.25);
 	col = mix(col, uInk, scene.g);
 	outColor = vec4(col, 1.0);
 }`;
@@ -607,6 +725,8 @@ interface Target {
 	fbo: WebGLFramebuffer;
 	tex: WebGLTexture;
 }
+
+type RenderTarget = Target & { rb: WebGLRenderbuffer | null };
 
 function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
 	const compile = (type: number, src: string) => {
@@ -644,10 +764,27 @@ function uniformMap(gl: WebGL2RenderingContext, prog: WebGLProgram, names: strin
 	return out;
 }
 
-function createTarget(gl: WebGL2RenderingContext, w: number, h: number, filter: number, depth: boolean): Target & { rb: WebGLRenderbuffer | null } {
+function createTarget(
+	gl: WebGL2RenderingContext,
+	w: number,
+	h: number,
+	filter: number,
+	depth: boolean,
+	half = false
+): Target & { rb: WebGLRenderbuffer | null } {
 	const tex = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, tex);
-	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+	gl.texImage2D(
+		gl.TEXTURE_2D,
+		0,
+		half ? gl.RGBA16F : gl.RGBA8,
+		w,
+		h,
+		0,
+		gl.RGBA,
+		half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
+		null
+	);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -666,9 +803,25 @@ function createTarget(gl: WebGL2RenderingContext, w: number, h: number, filter: 
 	return { fbo, tex, rb };
 }
 
-function resizeTarget(gl: WebGL2RenderingContext, t: Target & { rb: WebGLRenderbuffer | null }, w: number, h: number): void {
+function resizeTarget(
+	gl: WebGL2RenderingContext,
+	t: Target & { rb: WebGLRenderbuffer | null },
+	w: number,
+	h: number,
+	half = false
+): void {
 	gl.bindTexture(gl.TEXTURE_2D, t.tex);
-	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+	gl.texImage2D(
+		gl.TEXTURE_2D,
+		0,
+		half ? gl.RGBA16F : gl.RGBA8,
+		w,
+		h,
+		0,
+		gl.RGBA,
+		half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
+		null
+	);
 	if (t.rb) {
 		gl.bindRenderbuffer(gl.RENDERBUFFER, t.rb);
 		gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
@@ -709,11 +862,35 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	const sceneProg = createProgram(gl, VERT_SCENE, FRAG_SCENE);
 	const lineProg = createProgram(gl, VERT_LINE, FRAG_LINE);
 	const trailProg = createProgram(gl, VERT_FULLSCREEN, FRAG_TRAIL);
+	const fieldProg = createProgram(gl, VERT_FULLSCREEN, FRAG_FIELD);
+	const splatProg = createProgram(gl, VERT_FULLSCREEN, FRAG_SPLAT);
+	const curlProg = createProgram(gl, VERT_FULLSCREEN, FRAG_CURL);
+	const vortProg = createProgram(gl, VERT_FULLSCREEN, FRAG_VORTICITY);
+	const advProg = createProgram(gl, VERT_FULLSCREEN, FRAG_ADVECT);
 	const compProg = createProgram(gl, VERT_FULLSCREEN, FRAG_COMPOSITE);
 	const sceneU = uniformMap(gl, sceneProg, ['uModel', 'uView', 'uViewProj', 'uDepthNear', 'uDepthRange', 'uLightDir', 'uEmissive']);
 	const lineU = uniformMap(gl, lineProg, ['uModel', 'uView', 'uViewProj', 'uDepthNear', 'uDepthRange']);
 	const trailU = uniformMap(gl, trailProg, ['uPrev', 'uCursor', 'uAspect', 'uDecay', 'uStrength']);
-	const compU = uniformMap(gl, compProg, ['tScene', 'tTrail', 'uResolution', 'uCell', 'uGrid', 'uSplit', 'uPaper', 'uNavy', 'uInk', 'uSignal', 'uGridLine']);
+	const fieldU = uniformMap(gl, fieldProg, ['uTime', 'uAspect']);
+	const splatU = uniformMap(gl, splatProg, ['uTarget', 'uAspect', 'uPoint', 'uValue', 'uRadius']);
+	const curlU = uniformMap(gl, curlProg, ['uVelocity', 'uTexel']);
+	const vortU = uniformMap(gl, vortProg, ['uVelocity', 'uCurl', 'uTexel', 'uStrength', 'uDt']);
+	const advU = uniformMap(gl, advProg, ['uVelocity', 'uSource', 'uDt', 'uDissipation']);
+	const compU = uniformMap(gl, compProg, [
+		'tScene',
+		'tDye',
+		'tField',
+		'uResolution',
+		'uCell',
+		'uGrid',
+		'uSplit',
+		'uFieldDensity',
+		'uPaper',
+		'uNavy',
+		'uInk',
+		'uSignal',
+		'uGridLine'
+	]);
 	const emptyVao = gl.createVertexArray();
 	if (!emptyVao) throw new Error('createVertexArray gagal');
 
@@ -863,6 +1040,52 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	let trailB = createTarget(gl, TRAIL, TRAIL, gl.LINEAR, false);
 	let trailRead = trailA;
 	let trailWrite = trailB;
+	// Medan fBm (1/4 resolusi) dan fluida gaya Aspen (kecepatan 1/7, pewarna 1/3 resolusi).
+	let fieldW = 4;
+	let fieldH = 4;
+	let fieldTarget = createTarget(gl, 4, 4, gl.LINEAR, false);
+	const halfFloatOk =
+		Boolean(gl.getExtension('EXT_color_buffer_float')) || Boolean(gl.getExtension('EXT_color_buffer_half_float'));
+	interface Fluid {
+		w: number;
+		h: number;
+		dw: number;
+		dh: number;
+		vel: RenderTarget[];
+		dye: RenderTarget[];
+		curl: RenderTarget;
+	}
+	let fluid: Fluid | null = null;
+	const rebuildFluid = (w: number, h: number) => {
+		if (!halfFloatOk) return;
+		if (fluid) {
+			for (const t of [...fluid.vel, ...fluid.dye, fluid.curl]) {
+				gl.deleteFramebuffer(t.fbo);
+				gl.deleteTexture(t.tex);
+			}
+		}
+		const fw = Math.max(8, Math.round(w / 7));
+		const fh = Math.max(8, Math.round(h / 7));
+		const dw = Math.max(16, Math.round(w / 3));
+		const dh = Math.max(16, Math.round(h / 3));
+		const vel = createTarget(gl, fw, fh, gl.LINEAR, false, true);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, vel.fbo);
+		if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+			gl.deleteFramebuffer(vel.fbo);
+			gl.deleteTexture(vel.tex);
+			fluid = null;
+			return;
+		}
+		fluid = {
+			w: fw,
+			h: fh,
+			dw,
+			dh,
+			vel: [vel, createTarget(gl, fw, fh, gl.LINEAR, false, true)],
+			dye: [createTarget(gl, dw, dh, gl.LINEAR, false, true), createTarget(gl, dw, dh, gl.LINEAR, false, true)],
+			curl: createTarget(gl, fw, fh, gl.NEAREST, false, true)
+		};
+	};
 
 	/* -------------------------------------------------------------- kamera */
 	const FRUSTUM = 5.4;
@@ -887,12 +1110,20 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		canvas.width = Math.round(width * dpr);
 		canvas.height = Math.round(height * dpr);
 		resizeTarget(gl, sceneTarget, canvas.width, canvas.height);
+		fieldW = Math.max(16, Math.round(canvas.width / 4));
+		fieldH = Math.max(16, Math.round(canvas.height / 4));
+		resizeTarget(gl, fieldTarget, fieldW, fieldH);
+		rebuildFluid(canvas.width, canvas.height);
 
 		const aspect = width / height;
 		mat4Ortho((-FRUSTUM * aspect) / 2, (FRUSTUM * aspect) / 2, -FRUSTUM / 2, FRUSTUM / 2, 0.1, 40, proj);
 		mat4Mul(proj, view, viewProj);
 		gl.useProgram(trailProg);
 		gl.uniform1f(trailU.uAspect, aspect);
+		gl.useProgram(fieldProg);
+		gl.uniform1f(fieldU.uAspect, aspect);
+		gl.useProgram(splatProg);
+		gl.uniform1f(splatU.uAspect, aspect);
 		gl.useProgram(compProg);
 		gl.uniform2f(compU.uResolution, canvas.width, canvas.height);
 		gl.uniform1f(compU.uCell, Math.max(2, Math.round(2 * dpr)));
@@ -908,19 +1139,38 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	let cursorUvX = 0.5;
 	let cursorUvY = 0.5;
 	let impulse = 0;
+	let lastUvX = 0.5;
+	let lastUvY = 0.5;
+	let pointerInside = false;
+	const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+	const splats: { x: number; y: number; dx: number; dy: number }[] = [];
 	const onPointerMove = (e: PointerEvent) => {
 		const r = container.getBoundingClientRect();
 		const nx = (e.clientX - r.left) / Math.max(1, r.width);
 		const ny = (e.clientY - r.top) / Math.max(1, r.height);
-		cursorUvX = Math.max(0, Math.min(1, nx));
-		cursorUvY = Math.max(0, Math.min(1, 1 - ny));
+		cursorUvX = clamp(nx, 0, 1);
+		cursorUvY = clamp(1 - ny, 0, 1);
 		pointerX = (nx - 0.5) * 2;
 		pointerY = (ny - 0.5) * 2;
 		impulse = 0.6;
+		// Gaya fluida = perpindahan kursor per event; dibatasi agar antrean tidak membengkak.
+		if (pointerInside) {
+			splats.push({
+				x: cursorUvX,
+				y: cursorUvY,
+				dx: clamp((cursorUvX - lastUvX) * 14, -1.2, 1.2),
+				dy: clamp((cursorUvY - lastUvY) * 14, -1.2, 1.2)
+			});
+			if (splats.length > 6) splats.splice(0, splats.length - 6);
+		}
+		lastUvX = cursorUvX;
+		lastUvY = cursorUvY;
+		pointerInside = true;
 	};
 	const onPointerLeave = () => {
 		pointerX = 0;
 		pointerY = 0;
+		pointerInside = false;
 	};
 	container.addEventListener('pointermove', onPointerMove, { passive: true });
 	container.addEventListener('pointerleave', onPointerLeave, { passive: true });
@@ -1028,31 +1278,129 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		}
 		gl.bindVertexArray(emptyVao);
 
-		// Pass 2: trail ping-pong 128x128
+		// Pass 2: medan fBm (1/4 resolusi)
 		gl.disable(gl.DEPTH_TEST);
-		gl.bindFramebuffer(gl.FRAMEBUFFER, trailWrite.fbo);
-		gl.viewport(0, 0, TRAIL, TRAIL);
-		gl.useProgram(trailProg);
-		gl.activeTexture(gl.TEXTURE0);
-		gl.bindTexture(gl.TEXTURE_2D, trailRead.tex);
-		gl.uniform1i(trailU.uPrev, 0);
-		gl.uniform2f(trailU.uCursor, cursorUvX, cursorUvY);
-		gl.uniform1f(trailU.uDecay, Math.pow(0.965, steps));
-		gl.uniform1f(trailU.uStrength, impulse);
-		impulse *= Math.pow(0.7, steps);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, fieldTarget.fbo);
+		gl.viewport(0, 0, fieldW, fieldH);
+		gl.useProgram(fieldProg);
+		gl.uniform1f(fieldU.uTime, elapsed);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
-		[trailRead, trailWrite] = [trailWrite, trailRead];
 
-		// Pass 3: Bayer halftone -> layar
+		// Pass 3: fluida gaya Aspen — splat, curl, vorticity, adveksi kecepatan, adveksi pewarna
+		let dyeTex: WebGLTexture;
+		if (fluid) {
+			const f = fluid;
+			const aspect = width / height;
+			gl.useProgram(splatProg);
+			for (const sp of splats) {
+				// Kecepatan: baca vel[0], tulis vel[1], lalu tukar (tidak boleh baca+tulis tekstur yang sama).
+				gl.bindFramebuffer(gl.FRAMEBUFFER, f.vel[1].fbo);
+				gl.viewport(0, 0, f.w, f.h);
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, f.vel[0].tex);
+				gl.uniform1i(splatU.uTarget, 0);
+				gl.uniform2f(splatU.uPoint, sp.x, sp.y);
+				gl.uniform3f(splatU.uValue, sp.dx, sp.dy, 0);
+				gl.uniform1f(splatU.uRadius, 0.0025);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+				f.vel = [f.vel[1], f.vel[0]];
+				// Pewarna: baca dye[0], tulis dye[1], lalu tukar.
+				gl.bindFramebuffer(gl.FRAMEBUFFER, f.dye[1].fbo);
+				gl.viewport(0, 0, f.dw, f.dh);
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, f.dye[0].tex);
+				gl.uniform1i(splatU.uTarget, 0);
+				gl.uniform2f(splatU.uPoint, sp.x, sp.y);
+				gl.uniform3f(splatU.uValue, 0.9, 0, 0);
+				gl.uniform1f(splatU.uRadius, 0.0012);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+				f.dye = [f.dye[1], f.dye[0]];
+			}
+			splats.length = 0;
+
+			gl.viewport(0, 0, f.w, f.h);
+			gl.useProgram(curlProg);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, f.curl.fbo);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, f.vel[0].tex);
+			gl.uniform1i(curlU.uVelocity, 0);
+			gl.uniform2f(curlU.uTexel, 1 / f.w, 1 / f.h);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+			gl.useProgram(vortProg);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, f.vel[1].fbo);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, f.vel[0].tex);
+			gl.activeTexture(gl.TEXTURE1);
+			gl.bindTexture(gl.TEXTURE_2D, f.curl.tex);
+			gl.uniform1i(vortU.uVelocity, 0);
+			gl.uniform1i(vortU.uCurl, 1);
+			gl.uniform2f(vortU.uTexel, 1 / f.w, 1 / f.h);
+			gl.uniform1f(vortU.uStrength, 30);
+			gl.uniform1f(vortU.uDt, dt);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+			gl.useProgram(advProg);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, f.vel[0].fbo);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, f.vel[1].tex);
+			gl.activeTexture(gl.TEXTURE1);
+			gl.bindTexture(gl.TEXTURE_2D, f.vel[1].tex);
+			gl.uniform1i(advU.uVelocity, 0);
+			gl.uniform1i(advU.uSource, 1);
+			gl.uniform1f(advU.uDt, dt);
+			gl.uniform1f(advU.uDissipation, 1 / (1 + dt * 3));
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+			gl.bindFramebuffer(gl.FRAMEBUFFER, f.dye[1].fbo);
+			gl.viewport(0, 0, f.dw, f.dh);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, f.vel[0].tex);
+			gl.activeTexture(gl.TEXTURE1);
+			gl.bindTexture(gl.TEXTURE_2D, f.dye[0].tex);
+			gl.uniform1i(advU.uVelocity, 0);
+			gl.uniform1i(advU.uSource, 1);
+			gl.uniform1f(advU.uDt, dt);
+			gl.uniform1f(advU.uDissipation, 1 / (1 + dt * 0.7));
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			f.dye = [f.dye[1], f.dye[0]];
+			dyeTex = f.dye[0].tex;
+		} else {
+			// Cadangan tanpa RGBA16F: jejak peluruhan sederhana 128x128.
+			for (const sp of splats) {
+				cursorUvX = sp.x;
+				cursorUvY = sp.y;
+				impulse = 0.6;
+			}
+			splats.length = 0;
+			gl.bindFramebuffer(gl.FRAMEBUFFER, trailWrite.fbo);
+			gl.viewport(0, 0, TRAIL, TRAIL);
+			gl.useProgram(trailProg);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, trailRead.tex);
+			gl.uniform1i(trailU.uPrev, 0);
+			gl.uniform2f(trailU.uCursor, cursorUvX, cursorUvY);
+			gl.uniform1f(trailU.uDecay, Math.pow(0.965, steps));
+			gl.uniform1f(trailU.uStrength, impulse);
+			impulse *= Math.pow(0.7, steps);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			[trailRead, trailWrite] = [trailWrite, trailRead];
+			dyeTex = trailRead.tex;
+		}
+
+		// Pass 4: Bayer halftone -> layar
 		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.useProgram(compProg);
 		gl.activeTexture(gl.TEXTURE0);
 		gl.bindTexture(gl.TEXTURE_2D, sceneTarget.tex);
 		gl.activeTexture(gl.TEXTURE1);
-		gl.bindTexture(gl.TEXTURE_2D, trailRead.tex);
+		gl.bindTexture(gl.TEXTURE_2D, dyeTex);
+		gl.activeTexture(gl.TEXTURE2);
+		gl.bindTexture(gl.TEXTURE_2D, fieldTarget.tex);
 		gl.uniform1i(compU.tScene, 0);
-		gl.uniform1i(compU.tTrail, 1);
+		gl.uniform1i(compU.tDye, 1);
+		gl.uniform1i(compU.tField, 2);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 		rafId = requestAnimationFrame(renderFrame);
@@ -1066,6 +1414,7 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	gl.uniform3fv(compU.uSignal, rgb('#002fa7'));
 	gl.uniform3fv(compU.uGridLine, rgb('#dce3ec'));
 	gl.uniform1f(compU.uSplit, 0.22);
+	gl.uniform1f(compU.uFieldDensity, 0.26);
 
 	start();
 
@@ -1085,12 +1434,15 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 			for (const g of gpuCache.values()) gl.deleteVertexArray(g.vao);
 			gpuCache.clear();
 			gl.deleteVertexArray(emptyVao);
-			for (const t of [sceneTarget, trailA, trailB]) {
+			const extra = fluid ? [...fluid.vel, ...fluid.dye, fluid.curl] : [];
+			for (const t of [sceneTarget, fieldTarget, trailA, trailB, ...extra]) {
 				gl.deleteFramebuffer(t.fbo);
 				gl.deleteTexture(t.tex);
 				if (t.rb) gl.deleteRenderbuffer(t.rb);
 			}
-			for (const p of [sceneProg, lineProg, trailProg, compProg]) gl.deleteProgram(p);
+			for (const p of [sceneProg, lineProg, trailProg, fieldProg, splatProg, curlProg, vortProg, advProg, compProg]) {
+				gl.deleteProgram(p);
+			}
 		}
 	};
 }

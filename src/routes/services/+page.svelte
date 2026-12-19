@@ -63,6 +63,7 @@
 		<SectionHead
 			index="03"
 			label="Secondary · Consulting"
+			short="Services"
 			title="Contract & consulting capabilities"
 			note="Available alongside full-time backend/product engineering roles for focused greenfield builds, pipeline rescues, and deployment hardening."
 		/>
@@ -91,6 +92,7 @@
 		<SectionHead
 			index="04"
 			label="FAQ"
+			short="FAQ"
 			title="Scope, process, and ownership"
 			note="Common questions from engineering leads and founders before starting a contract engagement."
 		/>

@@ -56,6 +56,7 @@
 		<SectionHead
 			index="05"
 			label="Contact"
+			short="Contact"
 			title="Get in touch"
 			note="Open to full-time Backend (Go), Full-Stack / Product, and Systems or Release Engineering roles in Surabaya, across Indonesia, or remotely."
 		/>

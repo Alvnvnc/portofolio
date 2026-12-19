@@ -1,280 +1,295 @@
 <script lang="ts">
 	import { audienceLenses, personalInfo, proofMetrics } from '$lib/data/portfolio';
 	import type { AudienceLens } from '$lib/types';
-	import Action from '$lib/components/ui/Action.svelte';
 	import HeroTopology3D from '$lib/components/sections/HeroTopology3D.svelte';
 
-	let {
-		lens = 'all',
-		onSelectLens
-	}: {
-		lens?: AudienceLens;
-		onSelectLens?: (next: AudienceLens) => void;
-	} = $props();
+	let { lens = 'all' }: { lens?: AudienceLens } = $props();
 
 	const currentLens = $derived(audienceLenses.find((l) => l.id === lens) ?? audienceLenses[0]);
+	const [firstName, ...restName] = personalInfo.name.split(' ');
+	const liveSystems = ['MIS Dolphin', 'Narvex', 'Nodara'];
 </script>
 
-<section id="hero" class="hero">
-	<div class="sheet">
-		<div class="top-meta">
-			<span class="badge badge--ok">
-				<span class="pulse" aria-hidden="true"></span>
-				{personalInfo.availability}
-			</span>
-
-			<div class="lens-bar" role="group" aria-label="Role focus lens">
-				<span class="mono lens-lbl">Lens:</span>
-				{#each audienceLenses as item (item.id)}
-					<button
-						type="button"
-						class="lens-pill mono"
-						class:active={lens === item.id}
-						aria-pressed={lens === item.id}
-						onclick={() => onSelectLens?.(item.id)}
-					>
-						{item.label}
-					</button>
-				{/each}
-			</div>
+<section id="hero" class="hero" aria-labelledby="hero-name">
+	<div class="grid">
+		<div class="cell name-cell">
+			<h1 id="hero-name" class="monument">{firstName}<br />{restName.join(' ')}</h1>
 		</div>
 
-		<div class="hero-grid">
-			<div class="copy-col">
-				<p class="kicker role-kicker">{currentLens.kicker}</p>
-				<h1 class="display name">{personalInfo.fullName}</h1>
-				<p class="headline">{currentLens.headline}</p>
-				<p class="lead summary">{currentLens.summary}</p>
-
-				<dl class="quick-facts">
-					<div>
-						<dt class="mono">Education</dt>
-						<dd>B.Sc. Informatics, ITS (Aug 2026) · GPA 3.34 (Thesis A)</dd>
-					</div>
-					<div>
-						<dt class="mono">Base / Origin</dt>
-						<dd>{personalInfo.location} · Origin: {personalInfo.origin}</dd>
-					</div>
-					<div>
-						<dt class="mono">Core Stack</dt>
-						<dd>Go · TypeScript / Next.js · PostgreSQL · Docker · Kubernetes</dd>
-					</div>
-				</dl>
-
-				<div class="cta-row">
-					<Action href="#work" variant="primary">Read case studies</Action>
-					<Action href="/resume" variant="secondary">CV / Resume</Action>
-					<a class="ext-link mono" href={personalInfo.github} target="_blank" rel="noopener noreferrer">
-						GitHub ↗
-					</a>
-					<a class="ext-link mono" href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">
-						LinkedIn ↗
-					</a>
-				</div>
-			</div>
-
-			<div class="visual-col">
+		<div class="cell dither-cell">
+			<div class="dithered under" aria-hidden="true"></div>
+			<div class="stage">
 				<HeroTopology3D {lens} />
 			</div>
 		</div>
 
-		<dl class="proof-strip" aria-label="Verified production metrics">
-			{#each proofMetrics as metric (metric.label)}
-				<div class="proof-cell">
-					<dt class="mono proof-val">{metric.value}</dt>
-					<dd class="proof-lbl">{metric.label}</dd>
-					<dd class="proof-det mono">{metric.detail}</dd>
-				</div>
-			{/each}
-		</dl>
+		<div class="cell dither-cell dithered is-static" aria-hidden="true"></div>
+
+		<div class="cell dark-cell">
+			<div class="statement">
+				<p class="head">{currentLens.headline}</p>
+				<p class="body">{currentLens.summary}</p>
+			</div>
+			<a class="cta mono" href="/work">
+				<span>Read the case studies</span>
+				<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+					<path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" />
+				</svg>
+			</a>
+		</div>
+
+		<div class="cell accent-cell">
+			<p class="statement">{personalInfo.availability}.</p>
+			<ul class="systems mono" aria-label="Systems in production">
+				{#each liveSystems as name (name)}
+					<li><span class="key" aria-hidden="true"></span>{name}</li>
+				{/each}
+			</ul>
+		</div>
 	</div>
+
+	<dl class="metrics" aria-label="Verified production metrics">
+		{#each proofMetrics as metric (metric.label)}
+			<div class="metric">
+				<dt>{metric.label}</dt>
+				<dd class="mono value">{metric.value}</dd>
+				<dd class="mono detail">{metric.detail}</dd>
+			</div>
+		{/each}
+	</dl>
 </section>
 
 <style>
+	/*
+	 * Grid poster terukur dari referensi 1440x900: bar 60px + 1px garis, lalu dua baris
+	 * 420px; baris atas 720 | 720, baris bawah 720 | 360 | 360; padding sel 20px.
+	 */
 	.hero {
-		padding-top: calc(var(--topbar-h) + clamp(24px, 4vh, 42px));
-		padding-bottom: clamp(40px, 5vh, 64px);
+		background: var(--rule);
+		color: var(--ink);
 	}
 
-	.top-meta {
+	.grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-auto-rows: auto;
+		gap: 1px;
+		background: var(--rule);
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.cell {
+		min-width: 0;
+		padding: 20px;
+		background-color: var(--surface);
+	}
+
+	.name-cell {
 		display: flex;
-		flex-wrap: wrap;
+		flex-direction: column;
+		justify-content: flex-end;
+	}
+
+	/* Referensi: "Aspen" setinggi 174px pada 1440 (12.08vw), line-height 1, tracking rapat. */
+	.monument {
+		margin: 0;
+		font-size: clamp(4.2rem, 20vw, 12.5rem);
+		font-weight: 400;
+	}
+
+	.dither-cell {
+		position: relative;
+		padding: 0;
+		background-color: #ffffff;
+	}
+
+	.dither-cell.is-static {
+		display: none;
+	}
+
+	.under {
+		position: absolute;
+		inset: 0;
+	}
+
+	.stage {
+		position: absolute;
+		inset: 0;
+	}
+
+	.dither-cell:not(.is-static) {
+		aspect-ratio: 16 / 10;
+	}
+
+	.dark-cell,
+	.accent-cell {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.dark-cell {
+		background: var(--cell-dark);
+		color: #ffffff;
+	}
+
+	.accent-cell {
+		background: var(--cell-accent);
+		color: var(--ink);
+	}
+
+	.statement {
+		margin: 0;
+		font-size: 1.5rem;
+		font-weight: 450;
+		line-height: 1.1;
+		letter-spacing: -0.015em;
+	}
+
+	.body {
+		margin: 14px 0 0;
+		font-size: 1.0625rem;
+		line-height: 1.35;
+		letter-spacing: 0;
+	}
+
+	.cta {
+		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
-		padding-bottom: 18px;
-		border-bottom: 1px solid var(--line);
+		align-self: stretch;
+		height: 36px;
+		padding: 0 12px;
+		border: 1px solid #ffffff;
+		background: var(--cell-dark);
+		color: #ffffff;
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-decoration: none;
+		white-space: nowrap;
 	}
 
-	.pulse {
-		width: 7px;
-		height: 7px;
-		border-radius: 999px;
-		background: var(--ok-ink);
+	.cta:hover {
+		background: #ffffff;
+		color: var(--cell-dark);
 	}
 
-	.lens-bar {
+	.systems {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.systems li {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: 6px;
-	}
-
-	.lens-lbl {
-		font-size: 0.75rem;
-		color: var(--ink-3);
-		margin-right: 2px;
-	}
-
-	.lens-pill {
-		padding: 4px 10px;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--line);
-		background: var(--surface);
-		color: var(--ink-2);
-		font-size: 0.75rem;
-		cursor: pointer;
-		transition:
-			border-color 120ms ease,
-			background-color 120ms ease,
-			color 120ms ease;
-	}
-
-	.lens-pill:hover {
-		border-color: var(--line-ui);
-		color: var(--ink);
-	}
-
-	.lens-pill.active {
-		background: var(--accent-soft);
-		color: var(--accent-soft-ink);
-		border-color: var(--accent);
-		font-weight: 600;
-	}
-
-	.hero-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 28px;
-		margin-top: clamp(24px, 4vh, 40px);
-		align-items: start;
-	}
-
-	.role-kicker {
-		color: var(--accent);
-	}
-
-	.name {
-		margin-top: 10px;
-		font-size: clamp(2.1rem, 4.6vw, 3.35rem);
-		color: var(--ink);
-	}
-
-	.headline {
-		margin-top: 10px;
-		font-size: clamp(1.15rem, 1.8vw, 1.45rem);
-		font-weight: 560;
-		line-height: 1.32;
-		color: var(--accent);
-		max-width: 44ch;
-	}
-
-	.summary {
-		margin-top: 14px;
-	}
-
-	.quick-facts {
-		margin-top: 22px;
-		border-top: 1px solid var(--line);
-	}
-
-	.quick-facts > div {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 4px;
-		padding: 9px 0;
-		border-bottom: 1px solid var(--line);
-	}
-
-	.quick-facts dt {
-		font-size: 0.75rem;
-		color: var(--ink-3);
-	}
-
-	.quick-facts dd {
-		font-size: 0.9rem;
-		color: var(--ink);
-		font-weight: 480;
-	}
-
-	.cta-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px 16px;
-		margin-top: 24px;
-	}
-
-	.ext-link {
-		font-size: 0.8125rem;
-		color: var(--signal);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		padding: 4px 2px;
-	}
-
-	.ext-link:hover {
-		color: var(--accent);
-	}
-
-	.proof-strip {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-		gap: 1px;
-		margin-top: clamp(32px, 5vh, 48px);
-		background: var(--line);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-md);
-		overflow: hidden;
-	}
-
-	.proof-cell {
-		background: var(--surface);
-		padding: 16px 18px;
-	}
-
-	.proof-val {
-		font-size: 1.45rem;
-		font-weight: 680;
-		color: var(--ink);
-		line-height: 1.15;
-	}
-
-	.proof-lbl {
-		margin-top: 4px;
+		gap: 8px;
+		padding: 3px 0;
 		font-size: 0.875rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.key {
+		width: 9px;
+		height: 9px;
+		flex: none;
+		background: var(--signal);
+	}
+
+	.metrics {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1px;
+		margin: 0;
+		background: var(--rule);
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.metric {
+		margin: 0;
+		padding: 20px;
+		background: var(--surface);
+	}
+
+	.metric dt {
+		font-size: 1rem;
+		font-weight: 450;
+	}
+
+	.value {
+		margin: 6px 0 0;
+		font-size: 1.75rem;
 		font-weight: 600;
-		color: var(--accent);
+		line-height: 1.1;
 	}
 
-	.proof-det {
-		margin-top: 3px;
-		font-size: 0.75rem;
+	.detail {
+		margin: 6px 0 0;
+		font-size: 0.8125rem;
+		line-height: 1.4;
 		color: var(--ink-3);
-	}
-
-	@media (min-width: 640px) {
-		.quick-facts > div {
-			grid-template-columns: 128px minmax(0, 1fr);
-			gap: 16px;
-			align-items: baseline;
-		}
 	}
 
 	@media (min-width: 980px) {
-		.hero-grid {
-			grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-			gap: 36px;
+		.grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-template-rows: repeat(2, minmax(320px, calc((100svh - var(--topbar-h)) / 2)));
+		}
+
+		.name-cell {
+			grid-column: 1 / 3;
+			grid-row: 1;
+		}
+
+		.dither-cell:not(.is-static) {
+			grid-column: 3 / 5;
+			grid-row: 1;
+			aspect-ratio: auto;
+		}
+
+		.dither-cell.is-static {
+			display: block;
+			grid-column: 1 / 3;
+			grid-row: 2;
+		}
+
+		.dark-cell {
+			grid-column: 3 / 4;
+			grid-row: 2;
+		}
+
+		.accent-cell {
+			grid-column: 4 / 5;
+			grid-row: 2;
+		}
+
+		.monument {
+			font-size: clamp(4.2rem, 12.08vw, 12.5rem);
+		}
+
+		.metrics {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	@media (min-width: 640px) and (max-width: 979px) {
+		.metrics {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (resolution >= 1.5dppx) {
+		/* Titik dither 1px CSS (= 2px perangkat) agar sama halusnya dengan referensi */
+		.dither-cell.is-static,
+		.under {
+			background-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2'><rect width='2' height='2' fill='%23ffffff'/><rect width='1' height='1' fill='%230f172a'/><rect x='1' y='1' width='1' height='1' fill='%230f172a'/></svg>");
+			background-size: 2px 2px;
 		}
 	}
 </style>

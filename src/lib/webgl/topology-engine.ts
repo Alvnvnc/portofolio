@@ -648,6 +648,8 @@ uniform float uCell;
 uniform float uGrid;
 uniform float uSplit;
 uniform float uFieldDensity;
+uniform float uFlat;
+uniform float uBodyFlat;
 uniform vec3 uPaper;
 uniform vec3 uNavy;
 uniform vec3 uInk;
@@ -689,18 +691,29 @@ void main() {
 	);
 
 	if (scene.a < 0.5) {
-		vec2 g = mod(fragPx - grad * 768.0, uGrid);
-		float grid = max(step(g.x, 1.0), step(g.y, 1.0));
-		vec3 bg = mix(uPaper, uGridLine, grid * 0.45);
-		// Medan fBm: titik navy jarang di "bukit" medan, reda di sekitar objek.
-		vec2 o = vec2(10.0) / uResolution;
-		float nearObject = max(
-			max(texture(tScene, vUv + vec2(o.x, 0.0)).a, texture(tScene, vUv - vec2(o.x, 0.0)).a),
-			max(texture(tScene, vUv + vec2(0.0, o.y)).a, texture(tScene, vUv - vec2(0.0, o.y)).a)
-		);
-		float hill = smoothstep(0.47, 0.95, texture(tField, vUv).r);
-		float dens = hill * uFieldDensity * (1.0 - nearObject) - 0.002;
-		bg = mix(bg, uNavy, step(t, dens));
+		vec3 bg = uPaper;
+		float dens;
+		if (uFlat > 0.5) {
+			// Gaya Aspen: medan dither rata; fBm hanya menggoyangkan kerapatan sedikit
+			// dan jejak kursor melengkungkan pola titiknya.
+			// Medan rata 50%: ambiguitas 2x2 (pola "1100" referensi); jejak kursor hanya menambah titik warna.
+			dens = uFieldDensity;
+			t = bayer2(cell);
+		} else {
+			vec2 g = mod(fragPx - grad * 768.0, uGrid);
+			float grid = max(step(g.x, 1.0), step(g.y, 1.0));
+			bg = mix(uPaper, uGridLine, grid * 0.45);
+			// Medan fBm: titik navy jarang di "bukit" medan, reda di sekitar objek.
+			vec2 o = vec2(10.0) / uResolution;
+			float nearObject = max(
+				max(texture(tScene, vUv + vec2(o.x, 0.0)).a, texture(tScene, vUv - vec2(o.x, 0.0)).a),
+				max(texture(tScene, vUv + vec2(0.0, o.y)).a, texture(tScene, vUv - vec2(0.0, o.y)).a)
+			);
+			dens = smoothstep(0.47, 0.95, texture(tField, vUv).r) * uFieldDensity * (1.0 - nearObject);
+		}
+		dens -= 0.002;
+		bg = mix(bg, uInk, step(t, dens));
+		t = bayer8(cell);
 		// Offset kecil agar nilai 0 tidak meninggalkan titik pada sel Bayer bernilai 0.
 		float wake = smoothstep(0.02, 0.6, dye) * 0.5 - 0.002;
 		bg = mix(bg, uSignal, step(t, wake));
@@ -713,7 +726,14 @@ void main() {
 	float lum = clamp(body.r + dye * 0.12, 0.0, 1.0);
 	lum = mix(lum, lum * 0.6 + 0.4, body.b * 0.5);
 	lum = min(lum, 0.9);
-	vec3 col = ramp(lum, t);
+	vec3 col;
+	if (uBodyFlat > 0.5) {
+		// Gaya Aspen: siluet kertas dengan garis tepi ink; sisi gelap diberi titik jarang.
+		float shade = clamp((0.42 - lum) * 1.6, 0.0, 0.55);
+		col = mix(uPaper, uInk, step(t, shade - 0.002));
+	} else {
+		col = ramp(lum, t);
+	}
 	col = mix(col, uSignal, smoothstep(0.15, 0.85, dye) * 0.25);
 	col = mix(col, uInk, scene.g);
 	outColor = vec4(col, 1.0);
@@ -885,6 +905,8 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		'uGrid',
 		'uSplit',
 		'uFieldDensity',
+		'uFlat',
+		'uBodyFlat',
 		'uPaper',
 		'uNavy',
 		'uInk',
@@ -1088,7 +1110,7 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	};
 
 	/* -------------------------------------------------------------- kamera */
-	const FRUSTUM = 5.4;
+	const FRUSTUM = 4.3;
 	const eye: Vec3 = [5.2, 4.3, 5.8];
 	const dist = Math.hypot(eye[0], eye[1], eye[2]);
 	const view = mat4LookAt(eye, [0, 0, 0], [0, 1, 0], new Float32Array(16));
@@ -1127,7 +1149,7 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		gl.useProgram(compProg);
 		gl.uniform2f(compU.uResolution, canvas.width, canvas.height);
 		gl.uniform1f(compU.uCell, Math.max(2, Math.round(2 * dpr)));
-		gl.uniform1f(compU.uGrid, Math.round(24 * dpr));
+		gl.uniform1f(compU.uGrid, 0);
 	};
 	updateSize();
 	const ro = new ResizeObserver(updateSize);
@@ -1408,13 +1430,15 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 
 	/* ---------------------------------------------------- konstanta layar */
 	gl.useProgram(compProg);
-	gl.uniform3fv(compU.uPaper, rgb('#f7f7f5'));
+	gl.uniform3fv(compU.uPaper, rgb('#ffffff'));
 	gl.uniform3fv(compU.uNavy, rgb('#1e3a5f'));
 	gl.uniform3fv(compU.uInk, rgb('#0f172a'));
 	gl.uniform3fv(compU.uSignal, rgb('#002fa7'));
 	gl.uniform3fv(compU.uGridLine, rgb('#dce3ec'));
 	gl.uniform1f(compU.uSplit, 0.22);
-	gl.uniform1f(compU.uFieldDensity, 0.26);
+	gl.uniform1f(compU.uFieldDensity, 0.5);
+	gl.uniform1f(compU.uFlat, 1.0);
+	gl.uniform1f(compU.uBodyFlat, 1.0);
 
 	start();
 

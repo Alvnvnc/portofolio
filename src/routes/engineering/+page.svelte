@@ -63,6 +63,7 @@
 		<SectionHead
 			index="02"
 			label="Engineering Discipline"
+			short="Engineering"
 			title="How changes stay verifiable in production"
 			note="Non-negotiable repo contracts, CI gates, real incident findings with fixes, and the AI verification loop that prevents silent regressions."
 		/>

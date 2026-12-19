@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { navItems, personalInfo } from '$lib/data/portfolio';
+	import { navItems, personalInfo, audienceLenses } from '$lib/data/portfolio';
 	import { activeSection } from '$lib/stores';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { cn } from '$lib/utils';
 	import { goToSection } from '$lib/utils/scroll';
+	import type { AudienceLens } from '$lib/types';
 
 	let { class: className = '' }: { class?: string } = $props();
 
@@ -13,6 +14,11 @@
 
 	const routeId = $derived(page.route.id ?? '/');
 	const isHome = $derived(routeId === '/');
+	const VALID_LENSES = new Set<AudienceLens>(['all', 'product', 'devops', 'iot']);
+	const rawLens = $derived(page.url.searchParams.get('lens'));
+	const lens = $derived<AudienceLens>(
+		rawLens && VALID_LENSES.has(rawLens as AudienceLens) ? (rawLens as AudienceLens) : 'all'
+	);
 
 	$effect(() => {
 		const onScroll = () => (scrolled = window.scrollY > 12);
@@ -45,36 +51,61 @@
 			}
 		}
 	}
+
+	const shortLens: Record<AudienceLens, string> = { all: 'All', product: 'Product', devops: 'DevOps', iot: 'IoT' };
+
+	function selectLens(next: AudienceLens) {
+		goto(next === 'all' ? '/' : `/?lens=${next}`, { replaceState: true, noScroll: true, keepFocus: true });
+	}
 </script>
 
-<header class={cn('topbar no-print', (scrolled || open) && 'solid', className)}>
-	<div class="sheet bar">
-		<a class="brand" href="/" onclick={(e) => handleNav(e, '/')} aria-label="{personalInfo.displayName} — home">
-			<span class="brand-name">{personalInfo.name}</span>
-			<span class="brand-tag mono">S.Kom. · Go / TS</span>
-		</a>
-
-		<nav aria-label="Main">
-			{#each navItems as item (item.id)}
-				<a
-					class="nav-link"
-					href={item.href}
-					onclick={(e) => handleNav(e, item.href)}
-					aria-current={isActive(item.id) ? 'page' : undefined}
-				>
-					{item.label}
-				</a>
-			{/each}
-		</nav>
-
-		<div class="actions">
-			<a
-				class="cv-btn mono"
-				href="/resume"
-				aria-current={routeId.startsWith('/resume') ? 'page' : undefined}
-			>
-				CV / Resume
+<header class={cn('topbar no-print', scrolled && 'solid', className)}>
+	<div class="bar">
+		<div class="half">
+			<a class="mark" href="/" onclick={(e) => handleNav(e, '/')} aria-label="{personalInfo.displayName} — home">
+				<span class="mono mark-text">AR</span>
 			</a>
+			<span class="mono name">{personalInfo.name}</span>
+			<span class="mono place">{personalInfo.location}</span>
+			{#if isHome}
+				<div class="lens" role="group" aria-label="Role focus">
+					{#each audienceLenses as item (item.id)}
+						<button
+							type="button"
+							class="lens-btn mono"
+							class:active={lens === item.id}
+							aria-pressed={lens === item.id}
+							onclick={() => selectLens(item.id)}
+						>
+							{shortLens[item.id]}
+						</button>
+					{/each}
+				</div>
+			{/if}
+
+		</div>
+
+		<div class="half right">
+			<nav class="links" aria-label="Main">
+				{#each navItems as item (item.id)}
+					<a
+						class="nav-link"
+						href={item.href}
+						onclick={(e) => handleNav(e, item.href)}
+						aria-current={isActive(item.id) ? 'page' : undefined}
+					>
+						{item.label}
+					</a>
+				{/each}
+			</nav>
+
+			<a class="resume" href="/resume" aria-current={routeId.startsWith('/resume') ? 'page' : undefined}>
+				<span>Resume</span>
+				<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+					<path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" />
+				</svg>
+			</a>
+
 			<button
 				type="button"
 				class="menu-btn mono"
@@ -89,181 +120,213 @@
 
 	{#if open}
 		<div class="mobile-panel">
-			<div class="sheet">
-				<nav aria-label="Mobile">
-					{#each navItems as item, i (item.id)}
-						<a
-							class="mobile-link"
-							href={item.href}
-							onclick={(e) => handleNav(e, item.href)}
-						>
-							<span class="mono idx">{String(i + 1).padStart(2, '0')}</span>
-							<span>{item.label}</span>
-						</a>
-					{/each}
-					<a class="mobile-link" href="/resume" onclick={() => (open = false)}>
-						<span class="mono idx">05</span>
-						<span>CV / Resume</span>
+			<nav aria-label="Mobile">
+				{#each navItems as item (item.id)}
+					<a class="mobile-link" href={item.href} onclick={(e) => handleNav(e, item.href)}>
+						{item.label}
 					</a>
-				</nav>
-			</div>
+				{/each}
+				{#each audienceLenses as item (item.id)}
+					{#if isHome}
+						<button type="button" class="mobile-link lens-mobile" aria-pressed={lens === item.id} onclick={() => { selectLens(item.id); open = false; }}>
+							Lens: {item.label}
+						</button>
+					{/if}
+				{/each}
+			</nav>
 		</div>
 	{/if}
 </header>
 
 <style>
 	.topbar {
-		position: fixed;
-		inset: 0 0 auto 0;
-		z-index: 50;
-		height: var(--topbar-h);
-		border-bottom: 1px solid var(--line);
-		background: color-mix(in srgb, var(--paper) 92%, transparent);
-		backdrop-filter: blur(8px);
-	}
-
-	.topbar.solid {
-		border-bottom-color: var(--line-ui);
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		background: var(--surface);
+		border-bottom: 1px solid var(--rule);
 	}
 
 	.bar {
 		display: flex;
-		align-items: center;
+		align-items: stretch;
 		justify-content: space-between;
-		gap: 16px;
-		height: var(--topbar-h);
+		height: 60px;
 	}
 
-	.brand {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 10px;
+	.half {
+		display: flex;
+		align-items: stretch;
+		min-width: 0;
+	}
+
+	.right {
+		margin-left: auto;
+	}
+
+	.mark {
+		display: grid;
+		place-items: center;
+		width: 60px;
+		flex: none;
+		background: var(--cell-dark);
+		color: #ffffff;
 		text-decoration: none;
-		color: var(--ink);
+	}
+
+	.mark-text {
+		font-size: 1.05rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+	}
+
+	.name,
+	.place {
+		display: none;
+		align-items: center;
 		white-space: nowrap;
 	}
 
-	.brand-name {
-		font-weight: 700;
-		font-size: 1.05rem;
-		letter-spacing: -0.02em;
-	}
-
-	.brand-tag {
-		display: none;
-		font-size: 0.75rem;
-		color: var(--ink-3);
-	}
-
-	nav {
-		display: none;
-		align-items: center;
-		gap: 4px;
-	}
-
-	.nav-link {
-		padding: 6px 12px;
-		border-radius: var(--radius-sm);
-		font-size: 0.875rem;
-		font-weight: 500;
-		color: var(--ink-2);
-		text-decoration: none;
-		transition:
-			color 120ms ease,
-			background-color 120ms ease;
-	}
-
-	.nav-link:hover {
-		color: var(--ink);
-		background: var(--paper-2);
-	}
-
-	.nav-link[aria-current='page'] {
-		color: var(--accent-soft-ink);
-		background: var(--accent-soft);
+	.name {
+		margin-left: 16px;
+		font-size: 1rem;
 		font-weight: 600;
 	}
 
-	.actions {
+	.links,
+	.lens {
+		display: none;
+	}
+
+	.resume {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-	}
-
-	.cv-btn {
-		display: inline-flex;
-		align-items: center;
-		padding: 7px 12px;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--accent);
-		background: var(--accent);
-		color: var(--surface);
-		font-size: 0.75rem;
-		font-weight: 550;
+		gap: 10px;
+		height: 60px;
+		padding: 0 20px;
+		background: var(--cell-dark);
+		color: #ffffff;
 		text-decoration: none;
-		transition: background-color 140ms ease;
-	}
-
-	.cv-btn:hover {
-		background: var(--ink);
-		border-color: var(--ink);
+		font-size: 1rem;
+		font-weight: 450;
+		white-space: nowrap;
 	}
 
 	.menu-btn {
-		padding: 7px 11px;
-		border: 1px solid var(--line-ui);
-		border-radius: var(--radius-sm);
+		height: 60px;
+		padding: 0 20px;
+		border: 0;
+		border-left: 1px solid var(--rule);
 		background: var(--surface);
 		color: var(--ink);
-		font-size: 0.75rem;
+		font-size: 0.875rem;
 		cursor: pointer;
 	}
 
 	.mobile-panel {
+		border-top: 1px solid var(--rule);
 		background: var(--surface);
-		border-bottom: 1px solid var(--line-ui);
-	}
-
-	.mobile-panel nav {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		padding: 8px 0 14px;
 	}
 
 	.mobile-link {
-		display: flex;
-		align-items: baseline;
-		gap: 14px;
-		padding: 12px 0;
+		display: block;
+		width: 100%;
+		padding: 14px 20px;
+		border: 0;
 		border-bottom: 1px solid var(--line);
+		background: var(--surface);
 		color: var(--ink);
+		text-align: left;
 		text-decoration: none;
-		font-weight: 520;
+		font-size: 1.05rem;
 	}
 
-	.mobile-link:last-child {
-		border-bottom: none;
+	.lens-mobile[aria-pressed='true'] {
+		background: var(--cell-dark);
+		color: #ffffff;
 	}
 
-	.idx {
-		font-size: 0.75rem;
-		color: var(--ink-3);
-	}
-
-	@media (min-width: 820px) {
-		nav {
-			display: flex;
+	@media (min-width: 980px) {
+		.bar {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
 		}
+
+		/* label tempat pada x=140 (80px setelah sel mark 60px) seperti referensi */
+		.place {
+			display: flex;
+			margin-left: 80px;
+			font-size: 0.875rem;
+			line-height: 1;
+			letter-spacing: 0.02em;
+		}
+
+		/* separuh kanan mulai di garis tengah: tautan pad 20px, lens, lalu sel Resume 200px */
+		.links,
+		.lens {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.links {
+			padding-left: 20px;
+		}
+
+		.nav-link {
+			padding: 0 4px;
+			color: var(--ink);
+			text-decoration: none;
+			font-size: 1rem;
+			font-weight: 450;
+			line-height: 1.3;
+		}
+
+		.nav-link[aria-current='page'] {
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 4px;
+		}
+
+		.lens {
+			margin-left: auto;
+			margin-right: 20px;
+			gap: 2px;
+		}
+
+		.right {
+			margin-left: 0;
+		}
+
+		.lens-btn {
+			padding: 5px 8px;
+			border: 1px solid transparent;
+			background: transparent;
+			color: var(--ink-3);
+			font-size: 0.75rem;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			cursor: pointer;
+		}
+
+		.lens-btn:hover {
+			color: var(--ink);
+			border-color: var(--line-ui);
+		}
+
+		.lens-btn.active {
+			background: var(--cell-dark);
+			color: #ffffff;
+		}
+
+		.resume {
+			justify-content: space-between;
+			width: 200px;
+		}
+
 		.menu-btn,
 		.mobile-panel {
 			display: none;
-		}
-	}
-
-	@media (min-width: 1024px) {
-		.brand-tag {
-			display: inline;
 		}
 	}
 </style>

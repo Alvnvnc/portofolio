@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		Hero,
@@ -26,12 +25,6 @@
 		activeLens.set(currentLens);
 	});
 
-	function handleSelectLens(next: AudienceLens) {
-		activeLens.set(next);
-		const target = next === 'all' ? '/' : `/?lens=${next}`;
-		goto(target, { replaceState: true, noScroll: true, keepFocus: true });
-	}
-
 	onMount(() => {
 		applyInitialHash();
 
@@ -51,7 +44,7 @@
 	});
 </script>
 
-<Hero lens={currentLens} onSelectLens={handleSelectLens} />
+<Hero lens={currentLens} />
 <Projects lens={currentLens} />
 <EngineeringPreview />
 <Experience />

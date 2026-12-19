@@ -13,6 +13,7 @@
 			<SectionHead
 				index="02"
 				label="Engineering & Audit"
+				short="Engineering"
 				title="How I verify releases before production"
 				note="Mocked unit tests routinely pass across authorization gaps and SQL schema drift. These three production-bound findings were caught and locked into CI."
 			/>

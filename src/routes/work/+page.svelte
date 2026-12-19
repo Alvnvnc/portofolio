@@ -54,6 +54,7 @@
 		<SectionHead
 			index="01"
 			label="Work Index · 8 Systems"
+			short="Work"
 			title="Production builds, infrastructure tools, and research pipelines"
 			note="Every system is separated cleanly by tier, ownership scope, and verified live or archived status."
 		/>

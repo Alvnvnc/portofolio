@@ -9,6 +9,7 @@
 		<SectionHead
 			index="04"
 			label="Technical Stack"
+			short="Skills"
 			title="Tools grouped by production usage"
 			note="No subjective progress bars—every technology below maps directly to shipped client portals, research telemetry, or verified release pipelines."
 		/>

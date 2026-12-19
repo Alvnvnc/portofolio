@@ -18,19 +18,22 @@
 }
 
 :root {
-	/* Surfaces — Tamed Blueprint-Editorial (V3) */
-	--paper: #f7f7f5;
-	--paper-2: #efefec;
+	/* Surfaces — grid poster gaya Aspen Search (diukur dari referensi 1440x900) */
+	--paper: #ffffff;
+	--paper-2: #e4e4e0;
 	--surface: #ffffff;
+	--cell-dark: #0f172a;
+	--cell-accent: #c9d8ff;
 
 	/* Ink — 100% WCAG 2.1 AA/AAA verified */
 	--ink: #0f172a;
 	--ink-2: #334155;
 	--ink-3: #526071;
 
-	/* Blueprint Hairlines & UI Borders */
-	--line: #cbd5e1;
-	--line-ui: #64748b;
+	/* Garis pemisah 1px (hairline gelap seperti referensi) & garis UI */
+	--rule: #0f172a;
+	--line: #0f172a;
+	--line-ui: #334155;
 
 	/* Brand & Semantic Accents (synced with LaTeX PDFs #1E3A5F + cobalt signal) */
 	--accent: #1e3a5f;
@@ -46,12 +49,16 @@
 	--p0-ink: #8b1e24;
 	--p0-bg: #fdecec;
 
-	/* Geometry & Layout */
-	--radius-sm: 6px;
-	--radius-md: 10px;
-	--radius-lg: 14px;
-	--shadow-subtle: 0 1px 2px rgb(15 23 42 / 0.05);
-	--topbar-h: 64px;
+	/* Geometry & Layout: tanpa radius, tanpa bayangan; bar atas 60px + 1px garis */
+	--radius-sm: 0;
+	--radius-md: 0;
+	--radius-lg: 0;
+	--shadow-subtle: none;
+	--topbar-h: 61px;
+
+	/* Dither statis 50% (titik 2px, periode 4px) untuk sel tanpa WebGL */
+	--dither: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='4' height='4' fill='%23ffffff'/><rect width='2' height='2' fill='%230f172a'/><rect x='2' y='2' width='2' height='2' fill='%230f172a'/></svg>");
+	--dither-size: 4px 4px;
 }
 
 @theme inline {
@@ -66,6 +73,9 @@
 	--color-accent: var(--accent);
 	--color-accent-soft: var(--accent-soft);
 	--color-signal: var(--signal);
+	--color-rule: var(--rule);
+	--color-cell-dark: var(--cell-dark);
+	--color-cell-accent: var(--cell-accent);
 
 	--font-sans: 'Roboto Flex', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', monospace;
@@ -98,9 +108,15 @@ body {
 
 .sheet {
 	width: 100%;
-	max-width: 1140px;
 	margin-inline: auto;
-	padding-inline: clamp(18px, 4vw, 48px);
+	padding-inline: 20px;
+}
+
+.dithered {
+	background-color: #ffffff;
+	background-image: var(--dither);
+	background-size: var(--dither-size);
+	image-rendering: pixelated;
 }
 
 .mono {
@@ -111,10 +127,18 @@ body {
 
 .display {
 	font-family: 'Roboto Flex', sans-serif;
-	font-stretch: 88%;
-	font-weight: 720;
-	line-height: 1.08;
-	letter-spacing: -0.025em;
+	font-stretch: 100%;
+	font-weight: 450;
+	line-height: 0.92;
+	letter-spacing: -0.04em;
+}
+
+.monument {
+	font-family: 'Roboto Flex', sans-serif;
+	font-stretch: 104%;
+	font-weight: 400;
+	line-height: 0.9;
+	letter-spacing: -0.045em;
 }
 
 .kicker {
@@ -154,8 +178,8 @@ body {
 
 .section {
 	position: relative;
-	padding-block: clamp(56px, 7vh, 88px);
-	border-top: 1px solid var(--line);
+	padding-block: 0 clamp(48px, 6vh, 72px);
+	border-top: 1px solid var(--rule);
 }
 
 .section--alt {

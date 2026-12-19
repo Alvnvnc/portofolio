@@ -9,6 +9,7 @@
 		<SectionHead
 			index="03"
 			label="Experience & Education"
+			short="Experience"
 			title="Verified career timeline"
 			note="Graduated on time from Informatics ITS in August 2026 while shipping client MIS, bilingual CMS, and multi-tenant IoT systems."
 		/>

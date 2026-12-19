@@ -31,6 +31,7 @@
 			<SectionHead
 				index="01"
 				label="Selected Work"
+				short="Work"
 				title="Production systems & architecture"
 				note="Three flagship platforms ordered for your selected role focus, backed by live deployments, audit logs, and measurable telemetry."
 			/>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { Navbar, Footer } from '$lib/components';
+	import BackdropCanvas from '$lib/components/layout/BackdropCanvas.svelte';
 	import { page } from '$app/state';
 	import { personalInfo } from '$lib/data/portfolio';
 
@@ -145,6 +146,10 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
+<!-- Latar 3D seluruh viewport (fixed, z-index -1). Sel grid yang transparan
+     jadi jendela ke kanvas ini; lihat BackdropCanvas.svelte. -->
+<BackdropCanvas mode={isHome ? 'arch' : 'telemetry'} />
+
 <div class="page">
 	<Navbar />
 
@@ -160,6 +165,9 @@
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
+		/* Jangan beri latar: kanvas fixed di belakang harus tetap terlihat
+		   lewat celah antar sel. Latar hanya di sel yang memang solid. */
+		background: transparent;
 	}
 
 	.skip-link {

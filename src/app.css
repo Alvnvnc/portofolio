@@ -20,20 +20,22 @@
 :root {
 	/* Surfaces — grid poster gaya Aspen Search (diukur dari referensi 1440x900) */
 	--paper: #ffffff;
-	--paper-2: #e4e4e0;
+	/* Terukur dari aspensearch.com: latar kanvas #e0e0e0, sel abu #d9d9d9 */
+	--paper-2: #e0e0e0;
+	--grey-cell: #d9d9d9;
 	--surface: #ffffff;
-	--cell-dark: #0f172a;
-	--cell-accent: #c9d8ff;
+	--cell-dark: #232323;
+	--cell-accent: #a1ffcb;
 
-	/* Ink — 100% WCAG 2.1 AA/AAA verified */
-	--ink: #0f172a;
-	--ink-2: #334155;
-	--ink-3: #526071;
+	/* Ink — nilai terukur: ink #232323, abu #d9d9d9, mint #a1ffcb (kontras 17.5:1) */
+	--ink: #232323;
+	--ink-2: #3a3a3a;
+	--ink-3: #5c5c5c;
 
 	/* Garis pemisah 1px (hairline gelap seperti referensi) & garis UI */
-	--rule: #0f172a;
-	--line: #0f172a;
-	--line-ui: #334155;
+	--rule: #232323;
+	--line: #232323;
+	--line-ui: #5c5c5c;
 
 	/* Brand & Semantic Accents (synced with LaTeX PDFs #1E3A5F + cobalt signal) */
 	--accent: #1e3a5f;
@@ -56,9 +58,10 @@
 	--shadow-subtle: none;
 	--topbar-h: 61px;
 
-	/* Dither statis 50% (titik 2px, periode 4px) untuk sel tanpa WebGL */
-	--dither: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='4' height='4' fill='%23ffffff'/><rect width='2' height='2' fill='%230f172a'/><rect x='2' y='2' width='2' height='2' fill='%230f172a'/></svg>");
-	--dither-size: 4px 4px;
+	/* Dither statis: tile 16x16 px, blok 2x2 = matriks Bayer 8x8 pada skala 2px.
+	   Ini pola yang terukur dari referensi (bukan catur 4px). ~50% kerapatan. */
+	--dither: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect width='16' height='16' fill='%23ffffff'/><g fill='%23232323'><rect x='0' y='0' width='2' height='2'/><rect x='4' y='2' width='2' height='2'/><rect x='8' y='0' width='2' height='2'/><rect x='12' y='2' width='2' height='2'/><rect x='2' y='4' width='2' height='2'/><rect x='6' y='6' width='2' height='2'/><rect x='10' y='4' width='2' height='2'/><rect x='14' y='6' width='2' height='2'/><rect x='0' y='8' width='2' height='2'/><rect x='4' y='10' width='2' height='2'/><rect x='8' y='8' width='2' height='2'/><rect x='12' y='10' width='2' height='2'/><rect x='2' y='12' width='2' height='2'/><rect x='6' y='14' width='2' height='2'/><rect x='10' y='12' width='2' height='2'/><rect x='14' y='14' width='2' height='2'/><rect x='4' y='0' width='2' height='2'/><rect x='0' y='2' width='2' height='2'/><rect x='12' y='0' width='2' height='2'/><rect x='8' y='2' width='2' height='2'/><rect x='6' y='4' width='2' height='2'/><rect x='2' y='6' width='2' height='2'/><rect x='14' y='4' width='2' height='2'/><rect x='10' y='6' width='2' height='2'/><rect x='4' y='8' width='2' height='2'/><rect x='0' y='10' width='2' height='2'/><rect x='12' y='8' width='2' height='2'/><rect x='8' y='10' width='2' height='2'/><rect x='6' y='12' width='2' height='2'/><rect x='2' y='14' width='2' height='2'/><rect x='14' y='12' width='2' height='2'/><rect x='10' y='14' width='2' height='2'/></g></svg>");
+	--dither-size: 16px 16px;
 }
 
 @theme inline {
@@ -76,6 +79,7 @@
 	--color-rule: var(--rule);
 	--color-cell-dark: var(--cell-dark);
 	--color-cell-accent: var(--cell-accent);
+	--color-grey-cell: var(--grey-cell);
 
 	--font-sans: 'Roboto Flex', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', monospace;
@@ -89,7 +93,9 @@ html {
 body {
 	font-family: var(--font-sans);
 	font-weight: 420;
-	background-color: var(--paper);
+	/* body TIDAK boleh solid: kanvas 3D fixed (z-index -1) harus terlihat
+	   lewat celah antar sel. html yang memegang warna dasar halaman. */
+	background-color: transparent;
 	color: var(--ink);
 	line-height: 1.62;
 	-webkit-font-smoothing: antialiased;

@@ -160,6 +160,25 @@
 		min-width: 0;
 	}
 
+	/* Mobile: separuh kiri mengisi sisa ruang dan memuat nama, supaya tidak ada
+	   sel putih kosong antara mark AR dan Resume (label tempat disembunyikan). */
+	.half:first-child {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	.half:first-child .name {
+		display: flex;
+		margin-left: 14px;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	.right {
 		margin-left: auto;
 	}

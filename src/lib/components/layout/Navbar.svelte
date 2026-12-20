@@ -133,15 +133,21 @@
 		overflow: hidden;
 	}
 
-	.half:first-child .name {
-		display: flex;
-		margin-left: 14px;
-		font-size: 0.8125rem;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	/* Aturan ini sebelumnya TIDAK dibatasi media query, sehingga mengalahkan
+	   `.name` di desktop (spesifisitas 0,2,1 vs 0,1). Akibatnya nama di desktop
+	   terpaksa 13px dan berjarak 14px, padahal label tempat di sebelahnya 14px
+	   dan acuan menaruh konten 80px setelah sel mark. */
+	@media (max-width: 979px) {
+		.half:first-child .name {
+			display: flex;
+			margin-left: 20px;
+			font-size: 0.875rem;
+			font-weight: 500;
+			letter-spacing: 0.01em;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
 	}
 
 	.right {
@@ -234,18 +240,32 @@
 			grid-template-columns: 1fr 1fr;
 		}
 
-		/* label tempat pada x=140 (80px setelah sel mark 60px) seperti referensi */
-		.place {
+		/* Konten kiri mulai di x=140 (80px setelah sel mark 60px), sama dengan
+		   acuan Aspen. Nama adalah identitas, jadi 16px; label tempat 14px. */
+		.name {
 			display: flex;
 			margin-left: 80px;
+			font-size: 1rem;
+			font-weight: 500;
+			line-height: 1;
+			letter-spacing: 0.01em;
+		}
+
+		.place {
+			display: flex;
+			margin-left: 40px;
 			font-size: 0.875rem;
 			line-height: 1;
 			letter-spacing: 0.02em;
 		}
 
-		/* separuh kanan mulai di garis tengah: tautan pad 20px, lalu sel Resume 200px */
+		/* Separuh kanan mulai di garis tengah: tautan pad 20px, lalu sel Resume
+		   200px. `flex: 1` WAJIB: tanpa itu tautan hanya selebar isinya dan
+		   tombol Resume berhenti di x=1255, menyisakan 185px kosong di pojok
+		   kanan (acuan Aspen: tombol menempel 1240..1440). */
 		.links {
 			display: flex;
+			flex: 1 1 auto;
 			align-items: center;
 			gap: 8px;
 			padding-left: 20px;

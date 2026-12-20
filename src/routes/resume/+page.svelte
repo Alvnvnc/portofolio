@@ -250,7 +250,7 @@
 	}
 
 	.back {
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-decoration: none;
 	}
@@ -278,7 +278,7 @@
 		color: var(--ink-2);
 		border-radius: var(--radius-sm);
 		padding: 6px 10px;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		cursor: pointer;
 	}
 
@@ -294,7 +294,7 @@
 		color: #ffffff;
 		border-radius: var(--radius-sm);
 		padding: 6px 13px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		font-weight: 560;
 		cursor: pointer;
 	}
@@ -338,11 +338,20 @@
 		line-height: 1.56;
 	}
 
+	/* Di perangkat sentuh, tiap kontak jadi target 44px penuh (sebelumnya 26px). */
+	@media (pointer: coarse) {
+		.cv-contact a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 44px;
+		}
+	}
+
 	.cv-contact {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-2);
 		display: grid;
 		gap: 4px;
@@ -402,13 +411,13 @@
 	}
 
 	.proj-tag {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		font-weight: 500;
 		color: var(--ink-3);
 	}
 
 	.period {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -428,7 +437,7 @@
 
 	.proj-stack {
 		margin-top: 6px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -474,7 +483,7 @@
 	}
 
 	.cred-lbl {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		text-transform: uppercase;
 		color: var(--ink-3);
 	}

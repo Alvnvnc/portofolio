@@ -165,7 +165,7 @@
 		border: 1px solid #ffffff;
 		background: var(--cell-dark);
 		color: #ffffff;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		font-weight: 500;
 		line-height: 1.1;
 		letter-spacing: 0.06em;

@@ -299,7 +299,7 @@
 	}
 
 	.period {
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -328,7 +328,7 @@
 	}
 
 	.meta-bar dt {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		text-transform: uppercase;
 		color: var(--ink-3);
 	}
@@ -391,7 +391,7 @@
 
 	.caption {
 		padding: 10px 14px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -416,14 +416,14 @@
 	}
 
 	.chosen {
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		font-weight: 620;
 		color: var(--ink);
 	}
 
 	.alt {
 		margin-top: 6px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -452,7 +452,7 @@
 
 	.finding-id,
 	.finding-date {
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -471,7 +471,7 @@
 	}
 
 	.finding-dl dt {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		text-transform: uppercase;
 		color: var(--ink-3);
 	}
@@ -543,7 +543,7 @@
 	}
 
 	.pager-dir {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 

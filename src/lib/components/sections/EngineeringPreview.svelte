@@ -88,7 +88,7 @@
 	}
 
 	.sys {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -102,7 +102,7 @@
 
 	.ev {
 		margin-top: 4px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--accent);
 	}
 
@@ -116,7 +116,7 @@
 	}
 
 	.rows dt {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 

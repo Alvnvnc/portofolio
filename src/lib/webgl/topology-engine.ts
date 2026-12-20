@@ -699,18 +699,19 @@ void main() {
 	);
 
 	// Pita bentuk = bentuk DEPAN: di referensi ia bidang abu solid yang menimpa
-	// medan dither maupun badan objek 3D. Dihitung sekali di sini.
-	vec2 arcPx = vec2(fragPx.x, uResolution.y - fragPx.y);
-	// Pita = DI LUAR busur A (tepi kiri) dan DI DALAM busur B (tepi kanan),
-	// ditambah irisan kiri-bawah yang menutup bagian bawah sel.
-	float dA = length(arcPx - uArcA.xy) - uArcA.z;
-	float dB = length(arcPx - uArcB.xy) - uArcB.z;
-	// Pita hanya sah di dalam sel hero (y 61..481 pada viewport 1440x900).
-	// Di luar sel itu referensi tidak punya pita; kanvas kita membentang lebih
-	// jauh, jadi tanpa batas ini pita bocor ke jendela 3D baris berikutnya.
-	float inCell = step(61.0, arcPx.y) * step(arcPx.y, 481.0);
-	float band = step(0.0, dA) * step(dB, 0.0) * inCell;
-	band *= uBandOn;
+	// medan dither maupun badan objek 3D.
+	//
+	// Parameter busur diukur pada referensi 1440x900. Di layar lain (mobile
+	// 390x844) angka itu salah skala sehingga pita memenuhi seluruh layar.
+	// Semua dikalikan faktor k = lebar_kanvas / 1440.
+	float k = max(uResolution.x / 1440.0, 0.001);
+	float cellTop = (uResolution.y / 900.0) * 61.0;
+	float cellBot = min(uResolution.y, (uResolution.y / 900.0) * 481.0);
+	vec2 acPx = vec2(fragPx.x, uResolution.y - fragPx.y);
+	float dA = length(acPx - uArcA.xy * k) - uArcA.z * k;
+	float dB = length(acPx - uArcB.xy * k) - uArcB.z * k;
+	float inCell = step(cellTop, acPx.y) * step(acPx.y, cellBot);
+	float band = step(0.0, dA) * step(dB, 0.0) * inCell * uBandOn;
 
 	if (scene.a < 0.5) {
 		vec3 bg = uPaper;
@@ -1167,7 +1168,15 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		rebuildFluid(canvas.width, canvas.height);
 
 		const aspect = width / height;
-		mat4Ortho((-FRUSTUM * aspect) / 2, (FRUSTUM * aspect) / 2, -FRUSTUM / 2, FRUSTUM / 2, 0.1, 40, proj);
+		// Ortografis lama: horizontal = FRUSTUM * aspect. Di layar portrait
+		// (390x844, aspect 0,46) itu menyempitkan pandangan ke 1,99 unit dunia,
+		// sehingga objek 3D membengkak dan terpotong melewati tepi layar.
+		// Sekarang horizontal tidak pernah lebih sempit dari FRUSTUM * 0,65:
+		// di desktop (aspect 1,6) hasilnya identik dengan sebelumnya, di
+		// portrait objek tampil utuh dengan proporsi yang sama.
+		const halfW = Math.max((FRUSTUM * aspect) / 2, (FRUSTUM * 0.65) / 2);
+		const halfH = halfW / aspect;
+		mat4Ortho(-halfW, halfW, -halfH, halfH, 0.1, 40, proj);
 		mat4Mul(proj, view, viewProj);
 		gl.useProgram(trailProg);
 		gl.uniform1f(trailU.uAspect, aspect);
@@ -1472,7 +1481,11 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	// tepi kanan 0.9px. Koordinat sudah dalam px viewport (sel mulai x=720,y=61).
 	gl.uniform4f(compU.uArcA, -35, 591, 897, 0);
 	gl.uniform4f(compU.uArcB, 242, 640, 733, 0);
-	gl.uniform1f(compU.uBandOn, 1.0);
+	// Pita bentuk adalah instrumen komposisi hero 2 kolom di desktop: busurnya
+	// diukur pada bingkai 1440x900. Di portrait bingkai itu tidak ada (sel
+	// menumpuk 1 kolom), dan memaksakan busur yang sama menghasilkan serpihan
+	// abu nyasar. Jadi pita hanya aktif saat bingkai landscape.
+	gl.uniform1f(compU.uBandOn, window.innerWidth / window.innerHeight >= 1 ? 1.0 : 0.0);
 	gl.uniform1f(compU.uSplit, 0.22);
 	gl.uniform1f(compU.uFieldDensity, 0.5);
 	gl.uniform1f(compU.uFlat, 1.0);

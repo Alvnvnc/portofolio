@@ -401,7 +401,7 @@
 
 	.kicker {
 		margin: 0 0 14px;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -437,7 +437,7 @@
 	}
 
 	.scope-out li {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-2);
 		padding-left: 14px;
@@ -469,7 +469,7 @@
 	}
 
 	.caught-sev {
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		color: var(--ink-3);
 	}
@@ -481,12 +481,12 @@
 
 	.caught-sys {
 		grid-column: 2;
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		color: var(--ink-3);
 	}
 
 	.inline-link {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: var(--ink);
@@ -509,7 +509,7 @@
 	}
 
 	.principle-body {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		line-height: 1.55;
 		color: var(--ink-3);
 		max-width: 46ch;
@@ -539,7 +539,7 @@
 	}
 
 	.fact-label {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -569,7 +569,7 @@
 	}
 
 	.chain-idx {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-2);
 	}
 
@@ -580,7 +580,7 @@
 
 	.chain-gate {
 		grid-column: 2;
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		line-height: 1.5;
 		color: var(--ink-2);
 	}
@@ -601,7 +601,7 @@
 	}
 
 	.metric-list span {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-2);
@@ -666,7 +666,7 @@
 
 	.client-code {
 		grid-column: 1 / -1;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -715,7 +715,7 @@
 
 	.quote-by {
 		margin: 20px 0 0;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: #b9b9b9;
@@ -744,7 +744,7 @@
 	}
 
 	.contract-rule {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-3);
 	}
@@ -764,7 +764,7 @@
 
 	.role-org {
 		margin: 0;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -801,7 +801,7 @@
 
 	.team-code {
 		grid-column: 1 / -1;
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -826,7 +826,7 @@
 	}
 
 	.stages li span {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: var(--ink-2);
@@ -865,7 +865,7 @@
 	}
 
 	.verify-scope dt {
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -873,13 +873,13 @@
 
 	.verify-scope dd {
 		margin: 0;
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 	}
 
 	.metric-roles li {
 		border: 1px solid var(--rule);
 		padding: 4px 10px;
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
@@ -894,7 +894,7 @@
 	}
 
 	.role-cta-list li {
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		line-height: 1.4;
 		color: #b9b9b9;
 	}
@@ -928,7 +928,7 @@
 
 	.skill-note {
 		display: block;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-3);
 		margin-bottom: 8px;
@@ -944,14 +944,14 @@
 	}
 
 	.skill-items li {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		line-height: 1.45;
 		color: var(--ink-2);
 	}
 
 	.finding-impact,
 	.cred-meta {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-3);
 	}
@@ -963,7 +963,7 @@
 	}
 
 	.edu .mono {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -988,7 +988,7 @@
 	}
 
 	.std-facts dt {
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -996,7 +996,7 @@
 
 	.std-facts dd {
 		margin: 0;
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 	}
 
 	.contracts-list {
@@ -1018,7 +1018,7 @@
 	}
 
 	.contract-idx {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -1038,7 +1038,7 @@
 
 	.contract-why {
 		grid-column: 2;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-3);
 		max-width: 58ch;
@@ -1064,7 +1064,7 @@
 	}
 
 	.pipe-idx {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -1075,7 +1075,7 @@
 
 	.pipe-detail {
 		grid-column: 2;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-3);
 	}
@@ -1086,7 +1086,7 @@
 
 	.edu-meta {
 		margin: 2px 0 0;
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		line-height: 1.45;
 		color: var(--ink-3);
 	}
@@ -1113,13 +1113,13 @@
 	}
 
 	.rcs-title {
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.02em;
 		color: #ffffff;
 	}
 
 	.rcs-count {
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		color: #a5a5a5;
 		white-space: nowrap;
 	}
@@ -1131,7 +1131,7 @@
 
 	.cred-label {
 		display: block;
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -1147,7 +1147,7 @@
 
 	.creds .cred-meta {
 		display: block;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		line-height: 1.45;
 		color: var(--ink-3);
 		margin-top: 2px;
@@ -1172,7 +1172,7 @@
 		padding: 0 12px;
 		border: 1px solid #ffffff;
 		color: #ffffff;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		text-decoration: none;

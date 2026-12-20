@@ -194,7 +194,7 @@
 
 	.back {
 		display: inline-block;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-decoration: none;
 		margin-bottom: 18px;
@@ -227,7 +227,7 @@
 
 	.tech {
 		margin-top: 16px;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -282,7 +282,7 @@
 	}
 
 	.step-index {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--signal);
 		font-weight: 600;
 	}
@@ -322,7 +322,7 @@
 	}
 
 	.ev-code {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -367,7 +367,7 @@
 	}
 
 	.others span {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 

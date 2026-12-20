@@ -121,7 +121,7 @@
 
 	.back {
 		display: inline-block;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-decoration: none;
 		margin-bottom: 18px;
@@ -148,7 +148,7 @@
 		display: flex;
 		justify-content: space-between;
 		gap: 12px;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -173,7 +173,7 @@
 
 	.card-stack {
 		margin-top: 14px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 

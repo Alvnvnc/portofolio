@@ -175,7 +175,7 @@
 
 	.back {
 		display: inline-block;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-decoration: none;
 		margin-bottom: 18px;
@@ -202,7 +202,7 @@
 	}
 
 	.filter-lbl {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		text-transform: uppercase;
 		color: var(--ink-3);
 		margin-right: 4px;
@@ -214,7 +214,7 @@
 		color: var(--ink-2);
 		border-radius: var(--radius-sm);
 		padding: 5px 10px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		cursor: pointer;
 		transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 	}
@@ -266,7 +266,7 @@
 		background: rgb(247 247 245 / 0.94);
 		border: 1px solid var(--line);
 		color: var(--accent);
-		font-size: 0.68rem;
+		font-size: var(--fs-label);
 		padding: 3px 8px;
 		border-radius: var(--radius-sm);
 	}
@@ -286,7 +286,7 @@
 	}
 
 	.period {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -323,7 +323,7 @@
 
 	.ownership {
 		margin-top: 10px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -344,7 +344,7 @@
 	}
 
 	.metric dd {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 		line-height: 1.3;
 		margin-top: 2px;
@@ -352,7 +352,7 @@
 
 	.stack {
 		margin-top: 14px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -365,7 +365,7 @@
 	}
 
 	.ext-link {
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--signal);
 		text-decoration: none;
 	}

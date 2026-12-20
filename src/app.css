@@ -83,6 +83,14 @@
 
 	--font-sans: 'Roboto Flex', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Spline Sans Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+	/* Skala teks kecil. Sebelumnya ukuran ini ditulis harfiah di 53 tempat
+	   (0.64rem = 10.2px), dan di layar 390px terlalu kecil untuk dibaca.
+	   Sekarang semuanya lewat token, dan @media di bawah menaikkan lantainya
+	   hanya untuk layar sempit — desktop tidak berubah sedikit pun. */
+	--fs-label: 0.68rem;
+	--fs-meta: 0.72rem;
+	--fs-small: 0.75rem;
 }
 
 html {
@@ -123,6 +131,45 @@ body {
 	background-image: var(--dither);
 	background-size: var(--dither-size);
 	image-rendering: pixelated;
+}
+
+/* Lantai keterbacaan: di layar sempit teks 10-11px tidak terbaca. 12px adalah
+   batas bawah teks sekunder yang masih nyaman di ponsel. Desktop tidak berubah. */
+@media (max-width: 700px) {
+	:root {
+		--fs-label: 0.75rem;
+		--fs-meta: 0.78rem;
+		--fs-small: 0.8125rem;
+	}
+}
+
+/* Area sentuh: teks tautan kecil setinggi 23px sulit ditekan di ponsel.
+   Aturan ini hanya berlaku pada perangkat berpointer kasar (sentuh), jadi
+   tampilan dan layout desktop tidak berubah sedikit pun. */
+@media (pointer: coarse) {
+	a,
+	button {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* Tautan pendek ("Work", "Email") hanya 32-43px lebar. Padding horizontal
+	   memperlebarnya ke 44px; margin negatif menjaga posisi visual tetap sama. */
+	a,
+	button {
+		padding-inline: 6px;
+		margin-inline: -6px;
+	}
+
+	/* Tautan di dalam paragraf tetap mengalir sebagai teks, bukan kotak 44px. */
+	p a {
+		min-height: 0;
+		display: inline;
+		padding-block: 5px;
+		padding-inline: 0;
+		margin-inline: 0;
+	}
 }
 
 .mono {

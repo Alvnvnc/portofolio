@@ -139,7 +139,7 @@
 		background: #ffffff;
 		border-top: 1px solid var(--rule);
 		border-right: 1px solid var(--rule);
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		font-weight: 500;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;

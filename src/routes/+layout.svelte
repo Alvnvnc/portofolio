@@ -178,7 +178,7 @@
 		background: var(--accent);
 		color: #ffffff;
 		font-family: var(--font-mono);
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		padding: 10px 14px;
 		border-radius: var(--radius-sm);
 		text-decoration: none;

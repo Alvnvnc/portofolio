@@ -230,7 +230,7 @@
 
 	.back {
 		display: inline-block;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-decoration: none;
 		margin-bottom: 18px;
@@ -255,7 +255,7 @@
 	}
 
 	.rule-id {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--signal);
 		font-weight: 600;
 	}
@@ -305,7 +305,7 @@
 	}
 
 	.gate-lbl {
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -321,7 +321,7 @@
 		padding-left: 16px;
 		display: grid;
 		gap: 6px;
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink-2);
 	}
 
@@ -345,7 +345,7 @@
 		color: var(--ink-2);
 		border-radius: var(--radius-sm);
 		padding: 6px 11px;
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		cursor: pointer;
 		transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 	}
@@ -379,7 +379,7 @@
 	.finding-id,
 	.finding-sys,
 	.finding-date {
-		font-size: 0.74rem;
+		font-size: var(--fs-meta);
 		color: var(--ink-3);
 	}
 
@@ -398,7 +398,7 @@
 	}
 
 	.finding-dl dt {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		text-transform: uppercase;
 		color: var(--ink-3);
 	}

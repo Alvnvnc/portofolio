@@ -223,7 +223,7 @@
 	}
 
 	.code {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -251,7 +251,7 @@
 		border-radius: 4px;
 		background: transparent;
 		color: var(--ink-3);
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		cursor: pointer;
 	}
 
@@ -282,7 +282,7 @@
 
 	.plate-cap {
 		margin-top: 8px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -295,7 +295,7 @@
 
 	.org {
 		margin-top: 4px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -335,7 +335,7 @@
 
 	.stack {
 		margin-top: 16px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -373,7 +373,7 @@
 	}
 
 	.live-note {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -408,7 +408,7 @@
 	th {
 		text-align: left;
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		font-weight: 550;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -445,7 +445,7 @@
 	}
 
 	.dim {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 

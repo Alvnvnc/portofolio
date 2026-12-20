@@ -103,7 +103,7 @@
 
 	.where {
 		margin-top: 4px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -129,7 +129,7 @@
 
 	.tech {
 		margin-top: 12px;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -145,7 +145,7 @@
 	}
 
 	.cred-card dt {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-transform: uppercase;
 	}

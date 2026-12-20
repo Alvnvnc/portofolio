@@ -208,7 +208,7 @@
 		border-radius: var(--radius-sm);
 		background: var(--paper);
 		color: var(--ink);
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		cursor: pointer;
 	}
 
@@ -228,7 +228,7 @@
 	}
 
 	.meta dt {
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		color: var(--ink-3);
 	}
 
@@ -311,7 +311,7 @@
 	}
 
 	.status {
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 	}
 
 	.ok {

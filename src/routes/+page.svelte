@@ -198,7 +198,7 @@
 
 	.contact-kicker {
 		margin: 0;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: #b9b9b9;
@@ -297,7 +297,7 @@
 	.role,
 	.sub {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-2);
@@ -368,7 +368,7 @@
 		padding: 0 12px;
 		border: 1px solid #ffffff;
 		color: #ffffff;
-		font-size: 0.75rem;
+		font-size: var(--fs-small);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		text-decoration: none;
@@ -420,7 +420,7 @@
 	}
 
 	.accent-facts dt {
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-2);
@@ -428,7 +428,7 @@
 
 	.accent-facts dd {
 		margin: 0;
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.04em;
 		text-align: right;
 	}
@@ -443,7 +443,7 @@
 	}
 
 	.current-points li {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		line-height: 1.5;
 		color: var(--ink-2);
 		padding-left: 12px;
@@ -477,7 +477,7 @@
 	}
 
 	.method-strip dt {
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: #b9b9b9;
@@ -485,7 +485,7 @@
 
 	.method-strip dd {
 		margin: 0;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: #ffffff;
 		text-align: right;
 	}
@@ -508,7 +508,7 @@
 	}
 
 	.strip-label {
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: #b9b9b9;
@@ -522,14 +522,14 @@
 
 	.strip-note {
 		margin: 16px 0 0;
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 		line-height: 1.5;
 		color: #a5a5a5;
 		max-width: 52ch;
 	}
 
 	.strip-detail {
-		font-size: 0.64rem;
+		font-size: var(--fs-label);
 		line-height: 1.4;
 		color: #a5a5a5;
 	}
@@ -624,7 +624,7 @@
 	}
 
 	.pinned__metrics dt {
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -662,7 +662,7 @@
 
 	.pinned__code {
 		grid-column: 1 / -1;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-3);
@@ -696,7 +696,7 @@
 		flex-direction: column;
 		gap: 4px;
 		margin-top: 6px;
-		font-size: 0.7rem;
+		font-size: var(--fs-meta);
 		letter-spacing: 0.02em;
 		color: var(--ink-3);
 	}
@@ -784,7 +784,7 @@
 	}
 
 	.method-strip dt {
-		font-size: 0.66rem;
+		font-size: var(--fs-label);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: #b9b9b9;
@@ -792,7 +792,7 @@
 
 	.method-strip dd {
 		margin: 0;
-		font-size: 0.72rem;
+		font-size: var(--fs-meta);
 		color: #ffffff;
 		text-align: right;
 	}

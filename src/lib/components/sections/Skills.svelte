@@ -69,7 +69,7 @@
 		background: var(--paper);
 		border: 1px solid var(--line);
 		border-radius: var(--radius-sm);
-		font-size: 0.78rem;
+		font-size: var(--fs-small);
 		color: var(--ink);
 	}
 </style>

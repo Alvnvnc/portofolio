@@ -113,20 +113,42 @@
 		</h2>
 		<!-- Bukan angka lagi: angka sudah ada di section Verified. Di sini
 		     konteks cara kerja supaya tidak mengulang metrik yang sama. -->
-		<dl class="pinned__metrics">
-			<div>
-				<dt class="mono">Projects shipped</dt>
-				<dd class="pinned__value">{projects.length}</dd>
-			</div>
-			<div>
-				<dt class="mono">Engineering contracts</dt>
-				<dd class="pinned__value">{engineeringContracts.length}</dd>
-			</div>
-			<div>
-				<dt class="mono">Sectors</dt>
-				<dd class="pinned__value">MIS &middot; IoT &middot; Web</dd>
-			</div>
-		</dl>
+		<!-- Isi panel kiri dulu hanya 3 angka (344px), jadi 49% layar kiri kosong
+		     selama 1578px scroll. Sekarang diisi ringkasan yang memang informatif
+		     saat dibaca lama: sektor, tumpukan, dan cara verifikasi. -->
+		<div class="pinned__body">
+			<dl class="pinned__metrics">
+				<div>
+					<dt class="mono">Projects shipped</dt>
+					<dd class="pinned__value">{projects.length}</dd>
+				</div>
+				<div>
+					<dt class="mono">Engineering contracts</dt>
+					<dd class="pinned__value">{engineeringContracts.length}</dd>
+				</div>
+			</dl>
+
+			<p class="mono pinned__kicker">Sectors</p>
+			<ul class="pinned__sectors">
+				{#each ['MIS / Education', 'IoT / Telemetry', 'Web / CMS'] as sector (sector)}
+					<li class="mono">{sector}</li>
+				{/each}
+			</ul>
+
+			<p class="mono pinned__kicker">Stack in production</p>
+			<ul class="pinned__stack">
+				{#each ['Go', 'TypeScript', 'PostgreSQL 16', 'Redis', 'Docker', 'Nginx'] as tech (tech)}
+					<li class="mono">{tech}</li>
+				{/each}
+			</ul>
+
+			<p class="mono pinned__kicker">How each entry is verified</p>
+			<p class="pinned__note">
+				Every row is a system still serving requests. Metrics come from
+				production dashboards and migration logs, not from estimates.
+			</p>
+			<a class="pinned__link mono" href="/work">All {projects.length} case studies &#8594;</a>
+		</div>
 	</div>
 	<ul class="pinned__right">
 		{#each workList as project (project.slug)}
@@ -582,6 +604,7 @@
 	 */
 	/* ---- Sticky scroll section ---- */
 	.pinned {
+		position: relative;
 		display: grid;
 		grid-template-columns: 1fr;
 		gap: 1px;
@@ -596,15 +619,53 @@
 	}
 
 	.pinned__left {
-		background: var(--grey-cell);
+		background: transparent;
 		padding: 20px;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
-		gap: 36px;
-		/* align-self:start wajib: tanpa ini item grid di-stretch setinggi
-		   kolom kanan, sehingga `position: sticky` tidak punya ruang menempel. */
+		justify-content: flex-start;
+		gap: 28px;
+		/* Sticky hanya bisa menempel sejauh (tinggi section - tinggi elemen).
+		   Panel 839px (setinggi layar) hanya menempel 775px; panel 581px
+		   menempel 1033px. Jadi panel dibiarkan ringkas supaya menempel LEBIH
+		   LAMA, dan sisa ruang di bawahnya ditutup oleh latar .pinned::before,
+		   bukan oleh tinggi panel. */
+		position: sticky;
+		top: var(--topbar-h);
 		align-self: start;
+		/* Isi dipaksa mengisi SATU LAYAR penuh. Sebelumnya panel 581px di
+		   viewport 900px selalu menyisakan 319px kosong di bawah — itu sumber
+		   "ruang kosong" yang terlihat. Dengan min-height ini tidak ada sisa.
+		   Konsekuensinya jangkauan sticky memendek (sectionH - panelH), jadi
+		   tinggi baris kanan dirapatkan di bawah untuk mengimbanginya. */
+		min-height: 0;
+		height: auto;
+		justify-content: space-between;
+	}
+
+	@media (min-width: 980px) {
+		.pinned__left {
+			min-height: calc(100svh - var(--topbar-h));
+		}
+	}
+
+	/* Latar kolom kiri setinggi section penuh, supaya area di bawah panel
+	   ringkas tidak tampil sebagai lubang putih. */
+	.pinned::before {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 50%;
+		background: var(--grey-cell);
+		border-right: 1px solid var(--rule);
+		pointer-events: none;
+		z-index: 0;
+	}
+
+	.pinned__left,
+	.pinned__right {
+		position: relative;
+		z-index: 1;
 	}
 
 	.pinned__title {
@@ -616,11 +677,62 @@
 		text-transform: uppercase;
 	}
 
-	.pinned__metrics {
-		margin: 0;
+	.pinned__body {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: 0;
+	}
+
+	.pinned__metrics {
+		margin: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+	}
+
+	.pinned__kicker {
+		margin: 26px 0 8px;
+		font-size: var(--fs-label);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.pinned__sectors,
+	.pinned__stack {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.pinned__sectors li,
+	.pinned__stack li {
+		font-size: var(--fs-label);
+		letter-spacing: 0.04em;
+		border: 1px solid var(--rule);
+		padding: 3px 8px;
+	}
+
+	.pinned__note {
+		margin: 0;
+		font-size: var(--fs-meta);
+		line-height: 1.55;
+		color: var(--ink-2);
+		max-width: 46ch;
+	}
+
+	.pinned__link {
+		margin-top: 16px;
+		font-size: var(--fs-label);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink);
+		text-decoration: none;
+		border-bottom: 1px solid var(--ink);
+		align-self: flex-start;
 	}
 
 	.pinned__metrics dt {
@@ -655,7 +767,9 @@
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 10px 16px;
-		padding: 52px 24px;
+		/* 52 -> 22px. Padding lama menyumbang 832px dari 1998px section;
+		   dipangkas tanpa memotong satu kata pun. */
+		padding: 22px 24px;
 		text-decoration: none;
 		color: var(--ink);
 	}

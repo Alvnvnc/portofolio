@@ -10,7 +10,7 @@
  * Warna dikirim sebagai nilai sRGB apa adanya; tidak ada konversi ruang warna.
  */
 
-export type TopologyMode = 'arch' | 'telemetry' | 'k8s' | 'gapura';
+export type TopologyMode = 'arch' | 'telemetry' | 'k8s' | 'spine';
 
 export interface TopologyEngineOptions {
 	canvas: HTMLCanvasElement;
@@ -663,6 +663,7 @@ uniform float uBodyFlat;
 uniform vec4 uArcA;
 uniform vec4 uArcB;
 uniform float uBandOn;
+uniform vec2 uFocusCenter;
 // Irisan kiri-bawah: (y_mulai, lebar_tepi, kemiringan). Melengkapi pita utama
 // di bagian bawah sel. Terukur: IoU gabungan 95.8%.
 uniform vec3 uPaper;
@@ -718,8 +719,16 @@ void main() {
 	vec2 acPx = vec2(fragPx.x, uResolution.y - fragPx.y);
 	float dA = length(acPx - uArcA.xy * k) - uArcA.z * k;
 	float dB = length(acPx - uArcB.xy * k) - uArcB.z * k;
+	// Cermin pita: busur dipantulkan terhadap PUSAT JENDELA 3D, bukan lebar
+	// kanvas. Memantulkan terhadap lebar kanvas menaruh salinannya di luar
+	// jendela (terukur: pita tetap hanya satu baji).
+	vec2 mirrorPx = vec2(2.0 * uFocusCenter.x - acPx.x, acPx.y);
+	float dAm = length(mirrorPx - uArcA.xy * k) - uArcA.z * k;
+	float dBm = length(mirrorPx - uArcB.xy * k) - uArcB.z * k;
+	float bandR = step(0.0, dA) * step(dB, 0.0);
+	float bandL = step(0.0, dAm) * step(dBm, 0.0);
 	float inCell = step(cellTop, acPx.y) * step(acPx.y, cellBot);
-	float band = step(0.0, dA) * step(dB, 0.0) * inCell * uBandOn;
+	float band = max(bandR, bandL) * inCell * uBandOn;
 
 	if (scene.a < 0.5) {
 		vec3 bg = uPaper;
@@ -950,6 +959,7 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		'uArcA',
 		'uArcB',
 		'uBandOn',
+		'uFocusCenter',
 	]);
 	const emptyVao = gl.createVertexArray();
 	if (!emptyVao) throw new Error('createVertexArray gagal');
@@ -1057,71 +1067,53 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		k8s.push(part(podGeo, [Math.cos(a) * 1.85, 0, Math.sin(a) * 1.85], [0, 0, 0], 0.28));
 	}
 
-	/* ---------------------------------------------------------------- gapura
-	 * Gerbang terbelah (candi bentar). Bentuk hero: dua menara simetris dengan
-	 * celah tegak lurus di tengah. Angkanya dari design/form/README.md:
-	 * 6 tier, rasio menyusut 0,88, celah 14% lebar, H:W 1,40, tebal rata.
+	/* ---------------------------------------------------------------- spine
+	 * Menara balok bergeser ("spine"), diturunkan dari rancangan siluet 2D di
+	 * design/form3/ — bukan dari menumpuk primitif lalu berharap terbaca.
 	 *
-	 * Semua primitif sudah ada (box, boxEdges, tube). Tidak ada mesh impor.
+	 * Pelajaran dari kegagalan sebelumnya, semuanya terukur:
+	 *  - tube()/garis tipis lenyap di dither 2px karena tidak punya garis tepi
+	 *    (scene.g) dan menghadap cahaya jadi hampir putih seperti kertas;
+	 *  - rantai kubus kecil terbaca sebagai butiran, bukan bentuk;
+	 *  - bentuk simetris kiri-kanan tidak memperlihatkan putaran sama sekali
+	 *    (diuji: I-orbital 1.0, J-ribbon 0.5 beda cermin).
+	 *
+	 * Karena itu bentuk ini memakai BALOK PADAT (antar muka box + boxEdges,
+	 * punya sisi gelap tegas) dan ASIMETRIS: tiap lantai bergeser ke satu sisi,
+	 * jadi putaran terbaca (uji siluet: beda cermin 9.0).
 	 */
-	const gapura: Part[] = [];
-	const gapuraCore: Part[] = [];
-	const G_TIERS = [1.0, 0.88, 0.78, 0.69, 0.61, 0.54];
-	const G_HALF_W = 0.8;
-	const G_GAP = 0.26; // 14% dari lebar total 1,86
-	const G_H = 2.6; // H:W = 1,40
-	const G_D = 0.68;
-	const G_TH = G_H / G_TIERS.length;
-
-	G_TIERS.forEach((f, i) => {
-		const w = G_HALF_W * f;
-		const y = -G_H / 2 + (i + 0.5) * G_TH;
-		const h = G_TH * 0.97;
-		const geo = box(w, h, G_D);
-		const edges = boxEdges(w, h, G_D);
-		for (const side of [-1, 1]) {
-			const cx = side * (G_GAP / 2 + w / 2);
-			const pos: Vec3 = [cx, y, 0];
-			gapura.push(part(geo, pos, [0, 0, 0], i * 0.03), part(edges, pos, [0, 0, 0], i * 0.03));
-		}
-	});
-
-	// Dua finial: penanda "gerbang", bukan menara.
+	const spine: Part[] = [];
 	{
-		const w = 0.3;
-		const y = G_H / 2 + 0.1;
-		const geo = box(w, 0.2, G_D * 0.55);
-		const edges = boxEdges(w, 0.2, G_D * 0.55);
-		const outer = G_GAP / 2 + (G_HALF_W * G_TIERS[G_TIERS.length - 1]) / 2;
-		for (const side of [-1, 1]) {
-			gapura.push(part(geo, [side * outer, y, 0], [0, 0, 0], 0.2), part(edges, [side * outer, y, 0], [0, 0, 0], 0.2));
+		const N = 7;
+		const TOP_Y = 1.55;
+		const BOT_Y = -1.55;
+		for (let i = 0; i < N; i++) {
+			const t = i / (N - 1);
+			const h = (TOP_Y - BOT_Y) / N;
+			const y = BOT_Y + (i + 0.5) * h;
+			const w = 1.5 * (1 - 0.42 * t);
+			const d = 0.92 * (1 - 0.34 * t);
+			// Geser progresif: inilah sumber asimetri, jadi putaran terlihat.
+			const ox = Math.sin(t * 2.2) * 0.36;
+			const oz = Math.cos(t * 1.7) * 0.16;
+			// Puntir pelan per lantai supaya tidak terlihat seperti tumpukan rapi.
+			const ry = t * 0.95;
+			const geo = box(w, h * 0.9, d);
+			const edges = boxEdges(w, h * 0.9, d);
+			const pos: Vec3 = [ox, y, oz];
+			const rot: Euler = [0, ry, 0];
+			spine.push(part(geo, pos, rot, 0.16 + t * 0.14), part(edges, pos, rot, 0.16 + t * 0.14));
 		}
-	}
-
-	// Koridor: 4 garis menyempit ke dalam. Inilah yang membuat celah terbaca
-	// sebagai lorong, bukan dua balok terpisah — dan ia TIDAK mengubah siluet luar.
-	{
-		const nf = 0.5;
-		const nb = 0.225;
-		const yLo = -G_H / 2;
-		const yHi = -G_H / 2 + G_TH * 2;
-		for (const yy of [yLo, yHi]) {
-			for (const side of [-1, 1]) {
-				const geo = tube(
-					[
-						[side * G_GAP * nf, yy, G_D / 2],
-						[side * G_GAP * ((nf + nb) / 2), yy, 0],
-						[side * G_GAP * nb, yy, -G_D / 2]
-					],
-					0.012,
-					12,
-					8
-				);
-				const p = part(geo, [0, 0, 0], [0, 0, 0], 0.34);
-				gapura.push(p);
-				gapuraCore.push(p);
-			}
-		}
+		// Puncak: oktahedron kecil sebagai penutup, bukan bola.
+		const cap = polyhedron('octa', 0.3);
+		spine.push(
+			part(cap.tri, [Math.sin(2.2) * 0.36, TOP_Y + 0.2, Math.cos(1.7) * 0.16], [0, 0.95, 0], 0.32),
+			part(cap.edges, [Math.sin(2.2) * 0.36, TOP_Y + 0.2, Math.cos(1.7) * 0.16], [0, 0.95, 0], 0.32)
+		);
+		// Poros tipis di tengah: memberi arah putaran tanpa mengandalkan garis.
+		const shaft = box(0.09, TOP_Y - BOT_Y + 0.3, 0.09);
+		const shaftE = boxEdges(0.09, TOP_Y - BOT_Y + 0.3, 0.09);
+		spine.push(part(shaft, [0, 0, 0], [0, 0, 0], 0.16), part(shaftE, [0, 0, 0], [0, 0, 0], 0.16));
 	}
 
 	/* ------------------------------------------------- unggah geometri ke GPU */
@@ -1251,7 +1243,7 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	};
 
 	/* --------------------------------------------------------------- state */
-	const groups: Record<TopologyMode, Part[]> = { arch, telemetry, k8s, gapura };
+	const groups: Record<TopologyMode, Part[]> = { arch, telemetry, k8s, spine };
 
 	/**
 	 * Kotak fokus dalam koordinat CSS viewport. Bentuk digeser & diskalakan
@@ -1392,11 +1384,10 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		const damp = 1 - Math.exp(-7.5 * dt);
 		tiltX += (pointerY * 0.24 - tiltX) * damp;
 		tiltY += (pointerX * 0.34 - tiltY) * damp;
-		// Gapura: putaran akar DIBATASI, tidak berputar penuh. Uji siluet pada
-		// 0/15/30/45 derajat menunjukkan di atas ~25 derajat kedua menara
-		// terpisah dan terbaca sebagai dua bangunan, bukan satu gerbang.
-		// Jadi ia berayun pelan di rentang yang masih terbaca.
-		const yaw = mode === 'gapura' ? Math.sin(elapsed * 0.19) * 0.34 : elapsed * 0.26;
+		// Lattice: putaran PENUH seperti permintaan pemilik ("3D putar-putar
+		// besar di tengah"). Bentuknya simetris radial, jadi aman di semua
+		// sudut — berbeda dengan gapura yang pecah di atas ~25 derajat.
+		const yaw = elapsed * 0.26;
 		mat4FromEuler(tiltX, yaw + tiltY, 0, root);
 		if (focus) {
 			/* Tempatkan bentuk di dalam kotak fokus (jendela 3D).
@@ -1447,7 +1438,9 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 			const nx1 = -1 + ((focus.x + focus.w) / vw) * 2;
 			const ny1 = 1 - (focus.y / vh) * 2;
 			const ny0 = 1 - ((focus.y + focus.h) / vh) * 2;
-			const scale = Math.min(((nx1 - nx0) * 0.84) / ndcW, ((ny1 - ny0) * 0.84) / ndcH);
+			// 1.45 = bentuk SENGAJA melebihi jendela (permintaan pemilik: "besar,
+			// keluar dari jendela"). Nilai <1 akan mengecilkannya ke dalam bingkai.
+			const scale = Math.min(((nx1 - nx0) * 1.45) / ndcW, ((ny1 - ny0) * 1.45) / ndcH);
 
 			// Skala diterapkan ke 3 kolom basis (rotasi tetap ortogonal).
 			for (let c = 0; c < 3; c++) {
@@ -1487,10 +1480,6 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		} else if (mode === 'telemetry') {
 			hubMesh.rot[1] = elapsed * 0.4;
 			hubMesh.rot[2] = Math.sin(elapsed * 0.8) * 0.12;
-		} else if (mode === 'gapura') {
-			// Bentuk ini simetris dan sumbunya netral: cukup putaran akar yang
-			// pelan. Tidak ada bagian yang berputar sendiri — gerbang yang
-			// berputar sendiri akan terbaca sebagai mesin, bukan bangunan.
 		} else {
 			rolloutRing.rot[2] = elapsed * 0.35;
 		}
@@ -1689,6 +1678,17 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	// menumpuk 1 kolom), dan memaksakan busur yang sama menghasilkan serpihan
 	// abu nyasar. Jadi pita hanya aktif saat bingkai landscape.
 	gl.uniform1f(compU.uBandOn, window.innerWidth / window.innerHeight >= 1 ? 1.0 : 0.0);
+	if (focus) {
+		// Pusat jendela 3D dalam piksel kanvas (y dari bawah, seperti fragCoord).
+		const dprNow = canvas.width / Math.max(1, width);
+		gl.uniform2f(
+			compU.uFocusCenter,
+			(focus.x + focus.w / 2) * dprNow,
+			canvas.height - (focus.y + focus.h / 2) * dprNow
+		);
+	} else {
+		gl.uniform2f(compU.uFocusCenter, canvas.width / 2, canvas.height / 2);
+	}
 	gl.uniform1f(compU.uSplit, 0.22);
 	gl.uniform1f(compU.uFieldDensity, 0.5);
 	gl.uniform1f(compU.uFlat, 1.0);

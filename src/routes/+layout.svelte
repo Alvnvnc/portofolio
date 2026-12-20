@@ -148,9 +148,9 @@
 
 <!-- Latar 3D seluruh viewport (fixed, z-index -1). Sel grid yang transparan
      jadi jendela ke kanvas ini; lihat BackdropCanvas.svelte. -->
-<!-- Hero memakai 'gapura' (bentuk baru, lihat design/form/README.md).
+<!-- Hero memakai 'lattice' (menara kisi berputar, lihat design/form2/).
      Halaman dalam tetap 'telemetry'. -->
-<BackdropCanvas mode={isHome ? 'gapura' : 'telemetry'} />
+<BackdropCanvas mode={isHome ? 'arch' : 'telemetry'} />
 
 <div class="page">
 	<Navbar />

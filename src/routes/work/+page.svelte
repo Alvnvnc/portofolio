@@ -234,7 +234,7 @@
 		margin-top: 24px;
 		display: grid;
 		gap: 20px;
-		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 	}
 
 	.card {

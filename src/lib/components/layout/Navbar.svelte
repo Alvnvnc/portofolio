@@ -151,6 +151,7 @@
 	}
 
 	.right {
+		flex: 0 0 auto;
 		margin-left: auto;
 	}
 
@@ -233,6 +234,14 @@
 		font-size: 1.05rem;
 	}
 
+	/* Kontrol full-bleed tidak boleh bergeser oleh margin negatif untuk tautan
+	   teks pendek pada aturan coarse-pointer global. */
+	.mark,
+	.resume,
+	.menu-btn,
+	.mobile-link {
+		margin-inline: 0;
+	}
 
 	@media (min-width: 980px) {
 		.bar {

@@ -144,31 +144,24 @@ body {
 }
 
 /* Area sentuh: teks tautan kecil setinggi 23px sulit ditekan di ponsel.
-   Aturan ini hanya berlaku pada perangkat berpointer kasar (sentuh), jadi
-   tampilan dan layout desktop tidak berubah sedikit pun. */
+   Gunakan min-width/min-height, BUKAN padding + margin negatif. Aturan lama
+   melebarkan baris full-width (strip dan pinned row) 12px dan menyebabkan
+   overflow 6px pada layout viewport mobile. Desktop tidak terpengaruh. */
 @media (pointer: coarse) {
 	a,
 	button {
+		min-width: 44px;
 		min-height: 44px;
 		display: inline-flex;
 		align-items: center;
 	}
 
-	/* Tautan pendek ("Work", "Email") hanya 32-43px lebar. Padding horizontal
-	   memperlebarnya ke 44px; margin negatif menjaga posisi visual tetap sama. */
-	a,
-	button {
-		padding-inline: 6px;
-		margin-inline: -6px;
-	}
-
 	/* Tautan di dalam paragraf tetap mengalir sebagai teks, bukan kotak 44px. */
 	p a {
+		min-width: 0;
 		min-height: 0;
 		display: inline;
 		padding-block: 5px;
-		padding-inline: 0;
-		margin-inline: 0;
 	}
 }
 

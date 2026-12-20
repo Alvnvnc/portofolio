@@ -17,11 +17,14 @@ export const personalInfo: PersonalInfo = {
 	lastVerified: '2026-12-17'
 };
 
+// Hanya tujuan yang benar-benar ada dan bekerja. Sebelumnya `/#experience` dan
+// `/#contact` menunjuk id yang tidak ada di landing page, jadi diklik tidak
+// memindahkan apa pun. Experience ada di /resume, kontak di /#contact-section.
 export const navItems: NavItem[] = [
 	{ id: 'work', label: 'Work', href: '/work' },
 	{ id: 'engineering', label: 'Engineering', href: '/engineering' },
-	{ id: 'experience', label: 'Experience', href: '/#experience' },
-	{ id: 'contact', label: 'Contact', href: '/#contact' }
+	{ id: 'experience', label: 'Experience', href: '/resume#experience' },
+	{ id: 'contact', label: 'Contact', href: '/#contact-section' }
 ];
 
 export const proofMetrics: ProofMetric[] = [

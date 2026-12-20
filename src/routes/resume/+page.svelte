@@ -153,7 +153,7 @@
 				{/each}
 			</section>
 
-			<section class="cv-sec">
+			<section class="cv-sec" id="experience">
 				<h2 class="kicker cv-kicker">Engineering Experience</h2>
 				{#each experiences as exp (exp.id)}
 					<div class="cv-entry">
@@ -359,6 +359,7 @@
 	}
 
 	.cv-sec {
+		scroll-margin-top: calc(var(--topbar-h) + 12px);
 		margin-top: 24px;
 		padding-top: 20px;
 		border-top: 1px solid var(--line);

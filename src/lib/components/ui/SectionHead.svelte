@@ -86,7 +86,7 @@
 		/* Diikat ke lebar SEL, bukan viewport. Sebelumnya 10.3vw (148px pada 1440)
 		   sementara sel hanya 680px, sehingga "Engineering" meluber 36px dan
 		   terlihat terpotong. cqw = container query unit pada .sec-main. */
-		font-size: clamp(3rem, 20cqw, 9.2rem);
+		font-size: clamp(3rem, 17.5cqw, 8.6rem);
 		line-height: 0.88;
 		color: var(--ink);
 		/* Cadangan bila container query tidak didukung: jangan pernah melebihi sel. */

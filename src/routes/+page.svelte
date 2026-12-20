@@ -149,7 +149,109 @@
 
 <LandingSections />
 
+<!-- Target nav "Contact". Sebelumnya nav menunjuk /#contact yang tidak ada,
+     sehingga klik tidak memindahkan apa pun. -->
+<section id="contact-section" class="contact-band" aria-labelledby="contact-head">
+	<div class="contact-inner">
+		<p class="mono contact-kicker">04 / Contact</p>
+		<h2 id="contact-head" class="contact-title">Let&rsquo;s talk.</h2>
+		<p class="contact-lead">
+			{personalInfo.availability}. Email is the fastest route; I answer within a day.
+		</p>
+		<div class="contact-links">
+			<a class="contact-link mono" href="mailto:{personalInfo.email}">
+				<span>{personalInfo.email}</span>
+				<span aria-hidden="true">&#8594;</span>
+			</a>
+			<a class="contact-link mono" href={personalInfo.linkedin} rel="noopener noreferrer">
+				<span>LinkedIn</span>
+				<span aria-hidden="true">&#8599;</span>
+			</a>
+			<a class="contact-link mono" href={personalInfo.github} rel="noopener noreferrer">
+				<span>GitHub</span>
+				<span aria-hidden="true">&#8599;</span>
+			</a>
+			<a class="contact-link mono" href="/resume">
+				<span>Resume</span>
+				<span aria-hidden="true">&#8594;</span>
+			</a>
+		</div>
+	</div>
+</section>
+
 <style>
+	.contact-band {
+		background: var(--cell-dark);
+		color: #ffffff;
+		border-top: 1px solid var(--rule);
+		scroll-margin-top: var(--topbar-h);
+	}
+
+	.contact-inner {
+		padding: clamp(48px, 8vw, 96px) 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		max-width: 1440px;
+		margin-inline: auto;
+	}
+
+	.contact-kicker {
+		margin: 0;
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #b9b9b9;
+	}
+
+	.contact-title {
+		margin: 0;
+		font-size: clamp(2.4rem, 6vw, 5rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: -0.04em;
+	}
+
+	.contact-lead {
+		margin: 0;
+		max-width: 52ch;
+		font-size: 1.05rem;
+		line-height: 1.5;
+		color: #d6d6d6;
+	}
+
+	.contact-links {
+		margin-top: 14px;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1px;
+		background: #4a4a4a;
+		border: 1px solid #4a4a4a;
+	}
+
+	.contact-link {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 16px 18px;
+		background: var(--cell-dark);
+		color: #ffffff;
+		text-decoration: none;
+		font-size: 0.8rem;
+		letter-spacing: 0.04em;
+	}
+
+	.contact-link:hover {
+		background: #ffffff;
+		color: var(--cell-dark);
+	}
+
+	@media (min-width: 900px) {
+		.contact-links {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
 	/*
 	 * Grid poster: gap 1px berwarna ink (jadi hairline), tinggi baris terukur
 	 * 420/420/420/585 pada 1440x900. Sel jendela TIDAK punya background.

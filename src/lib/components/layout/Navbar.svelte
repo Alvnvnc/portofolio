@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { navItems, personalInfo, audienceLenses } from '$lib/data/portfolio';
+	import { navItems, personalInfo } from '$lib/data/portfolio';
 	import { activeSection } from '$lib/stores';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { cn } from '$lib/utils';
 	import { goToSection } from '$lib/utils/scroll';
-	import type { AudienceLens } from '$lib/types';
 
 	let { class: className = '' }: { class?: string } = $props();
 
@@ -14,12 +13,6 @@
 
 	const routeId = $derived(page.route.id ?? '/');
 	const isHome = $derived(routeId === '/');
-	const VALID_LENSES = new Set<AudienceLens>(['all', 'product', 'devops', 'iot']);
-	const rawLens = $derived(page.url.searchParams.get('lens'));
-	const lens = $derived<AudienceLens>(
-		rawLens && VALID_LENSES.has(rawLens as AudienceLens) ? (rawLens as AudienceLens) : 'all'
-	);
-
 	$effect(() => {
 		const onScroll = () => (scrolled = window.scrollY > 12);
 		onScroll();
@@ -51,12 +44,6 @@
 			}
 		}
 	}
-
-	const shortLens: Record<AudienceLens, string> = { all: 'All', product: 'Product', devops: 'DevOps', iot: 'IoT' };
-
-	function selectLens(next: AudienceLens) {
-		goto(next === 'all' ? '/' : `/?lens=${next}`, { replaceState: true, noScroll: true, keepFocus: true });
-	}
 </script>
 
 <header class={cn('topbar no-print', scrolled && 'solid', className)}>
@@ -67,21 +54,6 @@
 			</a>
 			<span class="mono name">{personalInfo.name}</span>
 			<span class="mono place">{personalInfo.location}</span>
-			{#if isHome}
-				<div class="lens" role="group" aria-label="Role focus">
-					{#each audienceLenses as item (item.id)}
-						<button
-							type="button"
-							class="lens-btn mono"
-							class:active={lens === item.id}
-							aria-pressed={lens === item.id}
-							onclick={() => selectLens(item.id)}
-						>
-							{shortLens[item.id]}
-						</button>
-					{/each}
-				</div>
-			{/if}
 
 		</div>
 
@@ -125,13 +97,6 @@
 					<a class="mobile-link" href={item.href} onclick={(e) => handleNav(e, item.href)}>
 						{item.label}
 					</a>
-				{/each}
-				{#each audienceLenses as item (item.id)}
-					{#if isHome}
-						<button type="button" class="mobile-link lens-mobile" aria-pressed={lens === item.id} onclick={() => { selectLens(item.id); open = false; }}>
-							Lens: {item.label}
-						</button>
-					{/if}
 				{/each}
 			</nav>
 		</div>
@@ -212,8 +177,10 @@
 		font-weight: 600;
 	}
 
-	.links,
-	.lens {
+	/* Mobile: tautan disembunyikan, diganti menu. (Selector ini sebelumnya rusak
+	   oleh pembersihan lensa: `.links,` kosong menyatu dengan `.resume`,
+	   sehingga tautan desktop ikut tampil dan navbar melebar 616px di 390px.) */
+	.links {
 		display: none;
 	}
 
@@ -260,10 +227,6 @@
 		font-size: 1.05rem;
 	}
 
-	.lens-mobile[aria-pressed='true'] {
-		background: var(--cell-dark);
-		color: #ffffff;
-	}
 
 	@media (min-width: 980px) {
 		.bar {
@@ -280,13 +243,8 @@
 			letter-spacing: 0.02em;
 		}
 
-		/* separuh kanan mulai di garis tengah: tautan pad 20px, lens, lalu sel Resume 200px */
+		/* separuh kanan mulai di garis tengah: tautan pad 20px, lalu sel Resume 200px */
 		.links,
-		.lens {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-		}
 
 		.links {
 			padding-left: 20px;
@@ -307,35 +265,9 @@
 			text-underline-offset: 4px;
 		}
 
-		.lens {
-			margin-left: auto;
-			margin-right: 20px;
-			gap: 2px;
-		}
 
 		.right {
 			margin-left: 0;
-		}
-
-		.lens-btn {
-			padding: 5px 8px;
-			border: 1px solid transparent;
-			background: transparent;
-			color: var(--ink-3);
-			font-size: 0.75rem;
-			letter-spacing: 0.06em;
-			text-transform: uppercase;
-			cursor: pointer;
-		}
-
-		.lens-btn:hover {
-			color: var(--ink);
-			border-color: var(--line-ui);
-		}
-
-		.lens-btn.active {
-			background: var(--cell-dark);
-			color: #ffffff;
 		}
 
 		.resume {

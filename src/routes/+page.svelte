@@ -15,13 +15,12 @@
 	 * Teks tetap milik Alvin. Detail CV tidak ditumpuk di sini; halaman /work dan
 	 * /resume yang memuatnya, dan sel-sel di bawah ini mengarahkan ke sana.
 	 */
-	import { personalInfo, proofMetrics, projects, experiences } from '$lib/data/portfolio';
+	import { personalInfo, proofMetrics, projects, experiences, engineeringContracts } from '$lib/data/portfolio';
 	import LandingSections from '$lib/components/sections/LandingSections.svelte';
 
 	const featured = projects.slice(0, 3);
 	const latest = experiences[0];
 	const liveCount = proofMetrics[0]?.value ?? '3 live';
-	const topMetrics = proofMetrics.slice(0, 3);
 	const workList = projects;
 </script>
 
@@ -48,11 +47,18 @@
 	</div>
 	<div class="c accent span-1">
 		<p class="statement">{personalInfo.availability}.</p>
-		<ul class="systems mono">
-			{#each featured as project (project.slug)}
-				<li><span class="key" aria-hidden="true"></span>{project.title}</li>
-			{/each}
-		</ul>
+		<div class="accent-foot">
+			<ul class="systems mono">
+				{#each featured as project (project.slug)}
+					<li><span class="key" aria-hidden="true"></span>{project.title}</li>
+				{/each}
+			</ul>
+			<dl class="accent-facts mono">
+				<div><dt>Based</dt><dd>{personalInfo.location}</dd></div>
+				<div><dt>Focus</dt><dd>Go &middot; PostgreSQL &middot; Release</dd></div>
+				<div><dt>Status</dt><dd>Available now</dd></div>
+			</dl>
+		</div>
 	</div>
 
 	<!-- baris 3: jendela 3D + sel abu (judul besar seperti "Search") -->
@@ -60,7 +66,12 @@
 	<div class="c grey span-2">
 		<p class="mono kicker">Currently</p>
 		<p class="big">{latest.position.split('&')[0].trim()}</p>
-		<p class="mono role">{latest.company}</p>
+		<p class="mono role">{latest.company} &middot; {latest.period.start} – {latest.period.end}</p>
+		<ul class="current-points">
+			{#each latest.achievements.slice(0, 3) as point (point)}
+				<li class="mono">{point}</li>
+			{/each}
+		</ul>
 	</div>
 
 	<!-- baris 4: pernyataan gelap + jendela 3D -->
@@ -68,7 +79,17 @@
 		<p class="big inverted">
 			{liveCount} in<br />production.
 		</p>
-		<p class="mono sub">{proofMetrics[1]?.value} sensor runs logged &middot; POME Pond 1</p>
+		<!-- Angka lengkap ada di section Verified; di sini hanya ringkasan cara kerja. -->
+		<dl class="method-strip">
+			<div><dt class="mono">Datastore</dt><dd>PostgreSQL 16 + Redis</dd></div>
+			<div><dt class="mono">Delivery</dt><dd>Distroless, non-root</dd></div>
+			<div><dt class="mono">Gate</dt><dd>Real-DB integration</dd></div>
+			<div><dt class="mono">Rollback</dt><dd>Tested runbook</dd></div>
+		</dl>
+		<p class="mono strip-note">
+			Every figure traces to a deployment that is still serving requests. Sources:
+			production dashboards, migration logs, and release runbooks.
+		</p>
 	</div>
 	<div class="c window span-2" aria-hidden="true"></div>
 </section>
@@ -90,13 +111,21 @@
 		<h2 id="work-head" class="pinned__title">
 			Selected<br />work that<br />compounds.
 		</h2>
+		<!-- Bukan angka lagi: angka sudah ada di section Verified. Di sini
+		     konteks cara kerja supaya tidak mengulang metrik yang sama. -->
 		<dl class="pinned__metrics">
-			{#each topMetrics as m (m.label)}
-				<div>
-					<dt class="mono">{m.label}</dt>
-					<dd class="pinned__value">{m.value}</dd>
-				</div>
-			{/each}
+			<div>
+				<dt class="mono">Projects shipped</dt>
+				<dd class="pinned__value">{projects.length}</dd>
+			</div>
+			<div>
+				<dt class="mono">Engineering contracts</dt>
+				<dd class="pinned__value">{engineeringContracts.length}</dd>
+			</div>
+			<div>
+				<dt class="mono">Sectors</dt>
+				<dd class="pinned__value">MIS &middot; IoT &middot; Web</dd>
+			</div>
 		</dl>
 	</div>
 	<ul class="pinned__right">
@@ -265,6 +294,142 @@
 		font-size: 0.8125rem;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
+	}
+
+	.accent-foot {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	.accent-facts {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.accent-facts div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		border-top: 1px solid rgba(35, 35, 35, 0.28);
+		padding-top: 5px;
+	}
+
+	.accent-facts dt {
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-2);
+	}
+
+	.accent-facts dd {
+		margin: 0;
+		font-size: 0.66rem;
+		letter-spacing: 0.04em;
+		text-align: right;
+	}
+
+	.current-points {
+		margin: 18px 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+	}
+
+	.current-points li {
+		font-size: 0.7rem;
+		line-height: 1.5;
+		color: var(--ink-2);
+		padding-left: 12px;
+		position: relative;
+	}
+
+	.current-points li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0.5em;
+		width: 5px;
+		height: 1px;
+		background: var(--ink);
+	}
+
+	.method-strip {
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+
+	.method-strip div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		border-top: 1px solid #4a4a4a;
+		padding: 7px 0;
+	}
+
+	.method-strip dt {
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #b9b9b9;
+	}
+
+	.method-strip dd {
+		margin: 0;
+		font-size: 0.72rem;
+		color: #ffffff;
+		text-align: right;
+	}
+
+	.metric-strip {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 14px;
+	}
+
+	.metric-strip li {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		border-top: 1px solid #4a4a4a;
+		padding-top: 8px;
+	}
+
+	.strip-label {
+		font-size: 0.64rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #b9b9b9;
+	}
+
+	.strip-value {
+		font-size: clamp(1.3rem, 2vw, 1.7rem);
+		line-height: 1;
+		color: #ffffff;
+	}
+
+	.strip-note {
+		margin: 16px 0 0;
+		font-size: 0.64rem;
+		line-height: 1.5;
+		color: #a5a5a5;
+		max-width: 52ch;
+	}
+
+	.strip-detail {
+		font-size: 0.64rem;
+		line-height: 1.4;
+		color: #a5a5a5;
 	}
 
 	.key {
@@ -498,6 +663,40 @@
 
 		.strip {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		.method-strip {
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+
+	.method-strip div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		border-top: 1px solid #4a4a4a;
+		padding: 7px 0;
+	}
+
+	.method-strip dt {
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #b9b9b9;
+	}
+
+	.method-strip dd {
+		margin: 0;
+		font-size: 0.72rem;
+		color: #ffffff;
+		text-align: right;
+	}
+
+	.metric-strip {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 </style>

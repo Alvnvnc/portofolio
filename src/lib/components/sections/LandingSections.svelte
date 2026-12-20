@@ -41,9 +41,53 @@
 <section class="band intro" aria-labelledby="intro-head">
 	<div class="c solid">
 		<h2 id="intro-head" class="mono kicker">Approach</h2>
-			<p class="lede">
+		<p class="lede">
 			{personalInfo.tagline}
 		</p>
+		<ol class="principles">
+			<li>
+				<span class="principle-title">Boundaries before features</span>
+				<span class="mono principle-body">
+					Layer direction is fixed and tested first, so later features cannot quietly
+					couple the domain to HTTP or the ORM.
+				</span>
+			</li>
+			<li>
+				<span class="principle-title">Reversible by default</span>
+				<span class="mono principle-body">
+					Migrations, rollouts, and schema changes ship with a tested undo path. If it
+					cannot be undone, it is not ready.
+				</span>
+			</li>
+			<li>
+				<span class="principle-title">Measure on real data</span>
+				<span class="mono principle-body">
+					Gates run against a real PostgreSQL instance, not mocks. Numbers on this site
+					come from systems still serving traffic.
+				</span>
+			</li>
+			<li>
+				<span class="principle-title">One slice per change</span>
+				<span class="mono principle-body">
+					Small, reviewable units with their own tests. Large batches hide defects that
+					surface only under production load.
+				</span>
+			</li>
+		</ol>
+
+		<!-- Bukti bahwa prinsip di atas dipakai: defect nyata yang tertangkap
+		     sebelum rilis. Ini mengisi ruang yang tersisa tanpa mengarang. -->
+		<p class="mono kicker" style="margin-top:32px">Caught before release</p>
+		<ul class="caught">
+			{#each findings.slice(0, 3) as f (f.id)}
+				<li>
+					<span class="mono caught-sev">{f.severity}</span>
+					<span class="caught-title">{f.title}</span>
+					<span class="mono caught-sys">{f.system}</span>
+				</li>
+			{/each}
+		</ul>
+		<a class="inline-link mono" href="/engineering">See all audit findings &#8594;</a>
 	</div>
 	<div class="c grey">
 		<p class="mono kicker">Stack</p>
@@ -51,7 +95,12 @@
 			{#each skills as group (group.title)}
 				<li>
 					<span class="skill-title">{group.title}</span>
-					<span class="mono skill-items">{group.items.join(' · ')}</span>
+					<span class="mono skill-note">{group.note}</span>
+					<ul class="skill-items">
+						{#each group.items as item (item)}
+							<li class="mono">{item}</li>
+						{/each}
+					</ul>
 				</li>
 			{/each}
 		</ul>
@@ -90,21 +139,28 @@
 				<li class="mono">{role}</li>
 			{/each}
 		</ul>
+		<dl class="verify-scope mono">
+			<div><dt>Source</dt><dd>Live systems</dd></div>
+			<div><dt>Method</dt><dd>Real-DB gates</dd></div>
+			<div><dt>Checked</dt><dd>{personalInfo.lastVerified}</dd></div>
+		</dl>
 	</div>
 	<div class="c accent">
-		<ul class="metric-list">
-			{#each bigMetrics as m (m.label)}
+		<p class="mono kicker">How each number is produced</p>
+		<ol class="proof-chain">
+			{#each stages.slice(0, 3) as stage, i (stage.title)}
 				<li>
-					<span class="mono">{m.label}</span>
-					<strong>{m.value}</strong>
+					<span class="mono chain-idx">{String(i + 1).padStart(2, '0')}</span>
+					<span class="chain-title">{stage.title}</span>
+					<span class="mono chain-gate">{stage.gate}</span>
 				</li>
 			{/each}
-		</ul>
+		</ol>
 	</div>
 	<div class="c solid">
 		<p class="mono kicker">Failures found before release</p>
 		<ul class="findings">
-			{#each findings.slice(0, 4) as f (f.title)}
+			{#each findings as f (f.title)}
 				<li>
 					<span class="finding-title">{f.title}</span>
 					<span class="mono finding-impact">{f.risk}</span>
@@ -115,10 +171,29 @@
 	<div class="c grey">
 		<p class="mono kicker">Last verified</p>
 		<p class="mono stamp">{personalInfo.lastVerified}</p>
+
 		<p class="mono kicker" style="margin-top:28px">Education</p>
 		{#each educationList as ed (ed.institution)}
-			<p class="edu">{ed.degree}<br /><span class="mono">{ed.institution}</span></p>
+			<div class="edu-block">
+				<p class="edu">{ed.degree}</p>
+				<p class="mono edu-meta">{ed.institution} &middot; {ed.field}</p>
+				<p class="mono edu-meta">{ed.period.start} – {ed.period.end}{ed.gpa ? ` · GPA ${ed.gpa}` : ''}</p>
+			</div>
 		{/each}
+
+		<p class="mono kicker" style="margin-top:28px">Credentials</p>
+		<ul class="creds compact">
+			{#each creds as c (c.label)}
+				<li>
+					<span class="mono cred-label">{c.label}</span>
+					<span class="cred-value">{c.value}</span>
+				</li>
+			{/each}
+		</ul>
+
+		<p class="mono kicker" style="margin-top:28px">Based in</p>
+		<p class="edu">{personalInfo.location}</p>
+		<p class="mono edu-meta">Origin: {personalInfo.origin} &middot; Languages: Indonesian (native), English (professional)</p>
 	</div>
 </section>
 
@@ -205,7 +280,7 @@
 			<p class="role-title">{role.position}</p>
 			<p class="mono role-org">{role.company}</p>
 			<ul class="role-points">
-				{#each role.achievements.slice(0, 2) as point (point)}
+				{#each role.achievements as point (point)}
 					<li>{point}</li>
 				{/each}
 			</ul>
@@ -214,6 +289,14 @@
 	<div class="c dark role-cta">
 		<p class="mono kicker">Full history</p>
 		<p class="role-title">Every role, every contract, in one document.</p>
+		<ul class="role-cta-skills">
+			{#each skills as g (g.title)}
+				<li>
+					<span class="mono rcs-title">{g.title}</span>
+					<span class="mono rcs-count">{g.items.length} items</span>
+				</li>
+			{/each}
+		</ul>
 		<ul class="role-cta-list">
 			{#each roles as r (r.id)}
 				<li class="mono">{r.period.start}–{r.period.end} · {r.position}</li>
@@ -322,6 +405,79 @@
 		letter-spacing: -0.025em;
 	}
 
+	.principles {
+		margin: 28px 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	.caught {
+		margin: 0 0 16px;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.caught li {
+		display: grid;
+		grid-template-columns: 46px 1fr;
+		gap: 3px 10px;
+		border-top: 1px solid var(--rule);
+		padding-top: 9px;
+	}
+
+	.caught-sev {
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		color: var(--ink-3);
+	}
+
+	.caught-title {
+		font-size: 0.92rem;
+		line-height: 1.3;
+	}
+
+	.caught-sys {
+		grid-column: 2;
+		font-size: 0.66rem;
+		color: var(--ink-3);
+	}
+
+	.inline-link {
+		font-size: 0.7rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink);
+		text-decoration: none;
+		border-bottom: 1px solid var(--ink);
+		align-self: flex-start;
+	}
+
+	.principles li {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		border-top: 1px solid var(--rule);
+		padding-top: 12px;
+	}
+
+	.principle-title {
+		font-size: 1rem;
+		letter-spacing: -0.01em;
+	}
+
+	.principle-body {
+		font-size: 0.72rem;
+		line-height: 1.55;
+		color: var(--ink-3);
+		max-width: 46ch;
+	}
+
 	.body-copy {
 		margin: 0;
 		max-width: 62ch;
@@ -356,6 +512,40 @@
 		font-size: 1.5rem;
 		line-height: 1;
 		letter-spacing: -0.02em;
+	}
+
+	.proof-chain {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+
+	.proof-chain li {
+		display: grid;
+		grid-template-columns: 30px 1fr;
+		gap: 4px 10px;
+		border-top: 1px solid rgba(35, 35, 35, 0.3);
+		padding-top: 10px;
+	}
+
+	.chain-idx {
+		font-size: 0.7rem;
+		color: var(--ink-2);
+	}
+
+	.chain-title {
+		font-size: 1rem;
+		letter-spacing: -0.01em;
+	}
+
+	.chain-gate {
+		grid-column: 2;
+		font-size: 0.68rem;
+		line-height: 1.5;
+		color: var(--ink-2);
 	}
 
 	.metric-list {
@@ -622,6 +812,33 @@
 		gap: 8px;
 	}
 
+	.verify-scope {
+		margin: 20px 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+
+	.verify-scope div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		border-top: 1px solid var(--rule);
+		padding-top: 5px;
+	}
+
+	.verify-scope dt {
+		font-size: 0.64rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.verify-scope dd {
+		margin: 0;
+		font-size: 0.64rem;
+	}
+
 	.metric-roles li {
 		border: 1px solid var(--rule);
 		padding: 4px 10px;
@@ -672,7 +889,29 @@
 		letter-spacing: -0.01em;
 	}
 
-	.skill-items,
+	.skill-note {
+		display: block;
+		font-size: 0.7rem;
+		line-height: 1.5;
+		color: var(--ink-3);
+		margin-bottom: 8px;
+	}
+
+	.skill-items {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.skill-items li {
+		font-size: 0.72rem;
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
 	.finding-impact,
 	.cred-meta {
 		font-size: 0.7rem;
@@ -770,6 +1009,50 @@
 		font-size: 0.7rem;
 		line-height: 1.5;
 		color: var(--ink-3);
+	}
+
+	.edu-block {
+		margin-bottom: 14px;
+	}
+
+	.edu-meta {
+		margin: 2px 0 0;
+		font-size: 0.68rem;
+		line-height: 1.45;
+		color: var(--ink-3);
+	}
+
+	.creds.compact {
+		gap: 10px;
+	}
+
+	.role-cta-skills {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+	}
+
+	.role-cta-skills li {
+		display: flex;
+		justify-content: space-between;
+		gap: 10px;
+		border-top: 1px solid #4a4a4a;
+		padding-top: 6px;
+	}
+
+	.rcs-title {
+		font-size: 0.68rem;
+		letter-spacing: 0.02em;
+		color: #ffffff;
+	}
+
+	.rcs-count {
+		font-size: 0.66rem;
+		color: #a5a5a5;
+		white-space: nowrap;
 	}
 
 	.creds li {

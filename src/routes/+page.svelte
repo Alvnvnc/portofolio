@@ -477,11 +477,15 @@
 	@media (min-width: 900px) {
 		.sheet {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+			/* Tinggi baris terukur dari referensi 1440x900: 420/420/420/585 px.
+			   Dihitung terhadap 100svh PENUH (bukan dikurangi topbar), karena
+			   referensi mengukur 420 dari viewport 900. Memakai (100svh - 61)
+			   menghasilkan 392px dan membuat pita 3D salah skala. */
 			grid-template-rows:
-				calc((100svh - var(--topbar-h)) * 0.4667)
-				calc((100svh - var(--topbar-h)) * 0.4667)
-				calc((100svh - var(--topbar-h)) * 0.4667)
-				calc((100svh - var(--topbar-h)) * 0.65);
+				calc(100svh * 0.46667)
+				calc(100svh * 0.46667)
+				calc(100svh * 0.46667)
+				calc(100svh * 0.65);
 		}
 
 		.span-2 {

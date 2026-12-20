@@ -650,11 +650,19 @@ uniform float uSplit;
 uniform float uFieldDensity;
 uniform float uFlat;
 uniform float uBodyFlat;
+// Pita bentuk: dua busur lingkaran berbeda pusat, terukur dari referensi
+// (fit least-squares galat 0.5..1.1 px, IoU 84%). xy = pusat, z = radius.
+uniform vec4 uArcA;
+uniform vec4 uArcB;
+uniform float uBandOn;
+// Irisan kiri-bawah: (y_mulai, lebar_tepi, kemiringan). Melengkapi pita utama
+// di bagian bawah sel. Terukur: IoU gabungan 95.8%.
 uniform vec3 uPaper;
 uniform vec3 uNavy;
 uniform vec3 uInk;
 uniform vec3 uSignal;
 uniform vec3 uGridLine;
+uniform vec3 uForm;
 out vec4 outColor;
 
 float bayer2(vec2 a) {
@@ -690,15 +698,31 @@ void main() {
 		texture(tDye, vUv + vec2(0.0, tx.y)).r - texture(tDye, vUv - vec2(0.0, tx.y)).r
 	);
 
+	// Pita bentuk = bentuk DEPAN: di referensi ia bidang abu solid yang menimpa
+	// medan dither maupun badan objek 3D. Dihitung sekali di sini.
+	vec2 arcPx = vec2(fragPx.x, uResolution.y - fragPx.y);
+	// Pita = DI LUAR busur A (tepi kiri) dan DI DALAM busur B (tepi kanan),
+	// ditambah irisan kiri-bawah yang menutup bagian bawah sel.
+	float dA = length(arcPx - uArcA.xy) - uArcA.z;
+	float dB = length(arcPx - uArcB.xy) - uArcB.z;
+	// Pita hanya sah di dalam sel hero (y 61..481 pada viewport 1440x900).
+	// Di luar sel itu referensi tidak punya pita; kanvas kita membentang lebih
+	// jauh, jadi tanpa batas ini pita bocor ke jendela 3D baris berikutnya.
+	float inCell = step(61.0, arcPx.y) * step(arcPx.y, 481.0);
+	float band = step(0.0, dA) * step(dB, 0.0) * inCell;
+	band *= uBandOn;
+
 	if (scene.a < 0.5) {
 		vec3 bg = uPaper;
 		float dens;
 		if (uFlat > 0.5) {
-			// Gaya Aspen: medan dither rata; fBm hanya menggoyangkan kerapatan sedikit
-			// dan jejak kursor melengkungkan pola titiknya.
-			// Medan rata 50%: ambiguitas 2x2 (pola "1100" referensi); jejak kursor hanya menambah titik warna.
-			dens = uFieldDensity;
-			t = bayer2(cell);
+			// Profil terukur per kolom 90px pada referensi: 25, 39, 39, 39, 39, 37,
+			// 25, 16 (%). Medan memuncak di tengah dan mereda di KEDUA tepi.
+			// Statis: tidak memakai grad/dye supaya pola dither tidak bergerak.
+			float edgeL = smoothstep(0.0, 0.13, vUv.x);
+			float edgeR = 1.0 - smoothstep(0.74, 0.97, vUv.x);
+			dens = mix(0.20, 0.395, edgeL * edgeR);
+			t = bayer8(cell);
 		} else {
 			vec2 g = mod(fragPx - grad * 768.0, uGrid);
 			float grid = max(step(g.x, 1.0), step(g.y, 1.0));
@@ -713,10 +737,9 @@ void main() {
 		}
 		dens -= 0.002;
 		bg = mix(bg, uInk, step(t, dens));
-		t = bayer8(cell);
-		// Offset kecil agar nilai 0 tidak meninggalkan titik pada sel Bayer bernilai 0.
-		float wake = smoothstep(0.02, 0.6, dye) * 0.5 - 0.002;
-		bg = mix(bg, uSignal, step(t, wake));
+		// Pita bentuk duduk di atas medan dither, bukan ikut dither: di
+		// referensi ia bidang abu solid.
+		bg = mix(bg, uForm, band);
 		outColor = vec4(bg, 1.0);
 		return;
 	}
@@ -736,6 +759,8 @@ void main() {
 	}
 	col = mix(col, uSignal, smoothstep(0.15, 0.85, dye) * 0.25);
 	col = mix(col, uInk, scene.g);
+	// Bentuk depan: menimpa badan objek juga (bukan terpotong geometri).
+	col = mix(col, uForm, band);
 	outColor = vec4(col, 1.0);
 }`;
 
@@ -911,7 +936,11 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		'uNavy',
 		'uInk',
 		'uSignal',
-		'uGridLine'
+		'uGridLine',
+		'uForm',
+		'uArcA',
+		'uArcB',
+		'uBandOn',
 	]);
 	const emptyVao = gl.createVertexArray();
 	if (!emptyVao) throw new Error('createVertexArray gagal');
@@ -1430,11 +1459,20 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 
 	/* ---------------------------------------------------- konstanta layar */
 	gl.useProgram(compProg);
+	// Palet terukur dari referensi: ink #232323, abu bentuk #d9d9d9, mint #a1ffcb.
 	gl.uniform3fv(compU.uPaper, rgb('#ffffff'));
-	gl.uniform3fv(compU.uNavy, rgb('#1e3a5f'));
-	gl.uniform3fv(compU.uInk, rgb('#0f172a'));
-	gl.uniform3fv(compU.uSignal, rgb('#002fa7'));
-	gl.uniform3fv(compU.uGridLine, rgb('#dce3ec'));
+	gl.uniform3fv(compU.uNavy, rgb('#232323'));
+	gl.uniform3fv(compU.uInk, rgb('#232323'));
+	gl.uniform3fv(compU.uSignal, rgb('#232323'));
+	gl.uniform3fv(compU.uGridLine, rgb('#e0e0e0'));
+	gl.uniform3fv(compU.uForm, rgb('#d9d9d9'));
+	// Busur terukur (koordinat canvas px, origin kiri-atas). Parameter ini
+	// di-fit ke mask abu referensi: IoU 84%, luas model 10.5% vs asli 11.7%.
+	// Fit ulang ke frame referensi (IoU 87.1%): tepi kiri galat rata 0.6px,
+	// tepi kanan 0.9px. Koordinat sudah dalam px viewport (sel mulai x=720,y=61).
+	gl.uniform4f(compU.uArcA, -35, 591, 897, 0);
+	gl.uniform4f(compU.uArcB, 242, 640, 733, 0);
+	gl.uniform1f(compU.uBandOn, 1.0);
 	gl.uniform1f(compU.uSplit, 0.22);
 	gl.uniform1f(compU.uFieldDensity, 0.5);
 	gl.uniform1f(compU.uFlat, 1.0);

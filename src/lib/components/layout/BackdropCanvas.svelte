@@ -17,6 +17,21 @@
 	let canvasEl: HTMLCanvasElement | undefined = $state();
 	let engine: TopologyEngine | null = null;
 	let ready = $state(false);
+	let cleanupSync: (() => void) | null = null;
+
+	/**
+	 * Kotak jendela 3D pertama di halaman (sel transparan), dalam koordinat
+	 * viewport. Mesin memakai ini supaya bentuk duduk DI DALAM jendela, bukan
+	 * di tengah layar — tanpa ini hanya potongan bentuk yang terlihat.
+	 */
+	function readFocus() {
+		if (typeof document === 'undefined') return null;
+		const win = document.querySelector('.window');
+		if (!win) return null;
+		const r = win.getBoundingClientRect();
+		if (r.width < 20 || r.height < 20) return null;
+		return { x: r.left, y: r.top, w: r.width, h: r.height };
+	}
 
 	onMount(() => {
 		if (!browser || !canvasEl || !hostEl) return;
@@ -24,12 +39,26 @@
 		let cancelled = false;
 		import('$lib/webgl/topology-engine').then(({ createTopologyEngine }) => {
 			if (cancelled || !canvasEl || !hostEl) return;
-			engine = createTopologyEngine({ canvas: canvasEl, container: hostEl, mode });
+			engine = createTopologyEngine({
+				canvas: canvasEl,
+				container: hostEl,
+				mode,
+				focus: readFocus()
+			});
 			ready = !!engine;
+			// Jendela bergerak saat resize / konten memuat: ikuti.
+			const sync = () => engine?.setFocus(readFocus());
+			window.addEventListener('resize', sync, { passive: true });
+			const t = window.setTimeout(sync, 400);
+			cleanupSync = () => {
+				window.removeEventListener('resize', sync);
+				window.clearTimeout(t);
+			};
 		});
 
 		return () => {
 			cancelled = true;
+			cleanupSync?.();
 			engine?.destroy();
 			engine = null;
 		};

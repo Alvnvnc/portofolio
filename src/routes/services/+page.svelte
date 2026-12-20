@@ -73,13 +73,15 @@
 				<article class="panel card">
 					<div class="card-top">
 						<span class="mono code">{service.code}</span>
-						<span class="mono count">{service.relatedProjects.length} proof system(s)</span>
+						<span class="mono count">
+							{service.relatedProjects.length} related {service.relatedProjects.length === 1 ? 'system' : 'systems'}
+						</span>
 					</div>
 					<h2 class="card-title">{service.title}</h2>
 					<p class="card-desc">{service.description}</p>
 					<p class="mono card-stack">{service.techStack.join(' · ')}</p>
 					<div class="card-foot">
-						<a class="link mono" href="/services/{service.id}">Read specification →</a>
+						<a class="link mono" href="/services/{service.id}">View service details</a>
 					</div>
 				</article>
 			{/each}
@@ -115,8 +117,8 @@
 
 <style>
 	.page-head {
-		padding-top: calc(var(--topbar-h) + clamp(28px, 5vh, 48px));
-		padding-bottom: clamp(44px, 6vh, 68px);
+		padding-block: clamp(40px, 6vw, 72px);
+		background: var(--surface);
 	}
 
 	.back {
@@ -124,7 +126,7 @@
 		font-size: var(--fs-small);
 		color: var(--ink-3);
 		text-decoration: none;
-		margin-bottom: 18px;
+		margin-bottom: 20px;
 	}
 
 	.back:hover {
@@ -132,23 +134,26 @@
 	}
 
 	.grid {
-		margin-top: 28px;
+		margin-top: 32px;
 		display: grid;
-		gap: 18px;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 20px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 
 	.card {
-		padding: 22px;
+		min-width: 0;
+		padding: 24px;
 		display: flex;
 		flex-direction: column;
 	}
 
 	.card-top {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 12px;
+		gap: 8px 12px;
 		font-size: var(--fs-meta);
+		line-height: 1.5;
 		color: var(--ink-3);
 	}
 
@@ -157,60 +162,140 @@
 		font-weight: 600;
 	}
 
+	.count {
+		text-align: right;
+	}
+
 	.card-title {
-		margin-top: 10px;
-		font-size: 1.2rem;
+		margin: 14px 0 0;
+		font-size: 1.35rem;
 		font-weight: 660;
+		line-height: 1.25;
 		color: var(--ink);
 	}
 
 	.card-desc {
-		margin-top: 8px;
-		font-size: 0.94rem;
+		margin: 10px 0 0;
+		font-size: 0.98rem;
 		color: var(--ink-2);
-		line-height: 1.56;
+		line-height: 1.6;
 	}
 
 	.card-stack {
-		margin-top: 14px;
+		margin: 18px 0 24px;
 		font-size: var(--fs-meta);
+		line-height: 1.6;
 		color: var(--ink-3);
+		overflow-wrap: anywhere;
 	}
 
 	.card-foot {
 		margin-top: auto;
-		padding-top: 16px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
 		font-size: 0.82rem;
 	}
 
+	.section {
+		padding-block: clamp(40px, 5vw, 64px);
+		background: var(--surface);
+	}
+
+	.section.section--alt {
+		background: var(--paper-2);
+	}
+
 	.faq-list {
-		margin-top: 28px;
+		margin-top: 32px;
 		display: grid;
 		gap: 12px;
 	}
 
 	.faq-item {
-		padding: 16px 20px;
+		padding: 0 20px;
 	}
 
 	.faq-q {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 60px;
 		cursor: pointer;
 		font-weight: 620;
+		line-height: 1.45;
 		color: var(--ink);
 		font-size: 1rem;
+		list-style: none;
+	}
+
+	.faq-q::-webkit-details-marker {
+		display: none;
+	}
+
+	.faq-q::after {
+		content: '+';
+		flex: none;
+		color: var(--accent);
+		font-family: var(--font-mono);
+		font-size: 1.25rem;
+		font-weight: 400;
+	}
+
+	.faq-item[open] .faq-q::after {
+		content: '−';
 	}
 
 	.faq-a {
-		margin-top: 10px;
+		max-width: 75ch;
+		margin: 0;
+		padding: 0 0 20px;
 		color: var(--ink-2);
-		font-size: 0.94rem;
-		line-height: 1.6;
+		font-size: 0.96rem;
+		line-height: 1.65;
 	}
 
 	.cta-row {
-		margin-top: 28px;
+		margin-top: 32px;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 12px;
+	}
+
+	@media (max-width: 1100px) {
+		.grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 700px) {
+		.page-head {
+			padding-block: 32px 40px;
+		}
+
+		.back {
+			margin-bottom: 28px;
+		}
+
+		.grid {
+			margin-top: 28px;
+			grid-template-columns: 1fr;
+		}
+
+		.card {
+			padding: 20px;
+		}
+
+		.section {
+			padding-block: 40px;
+		}
+
+		.faq-list {
+			margin-top: 28px;
+		}
+
+		.faq-item {
+			padding-inline: 16px;
+		}
 	}
 </style>

@@ -63,6 +63,8 @@
 
 	.sec-main {
 		padding: 20px;
+		/* container: cqw di .title mengacu ke lebar sel ini, bukan viewport. */
+		container-type: inline-size;
 	}
 
 	.sec-dither {
@@ -81,9 +83,15 @@
 
 	.title {
 		margin: 20px 0 0;
-		font-size: clamp(3.5rem, 20vw, 10.3vw);
+		/* Diikat ke lebar SEL, bukan viewport. Sebelumnya 10.3vw (148px pada 1440)
+		   sementara sel hanya 680px, sehingga "Engineering" meluber 36px dan
+		   terlihat terpotong. cqw = container query unit pada .sec-main. */
+		font-size: clamp(3rem, 20cqw, 9.2rem);
 		line-height: 0.88;
 		color: var(--ink);
+		/* Cadangan bila container query tidak didukung: jangan pernah melebihi sel. */
+		overflow-wrap: break-word;
+		hyphens: auto;
 	}
 
 	.sec-lead {

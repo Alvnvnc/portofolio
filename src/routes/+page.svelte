@@ -107,7 +107,7 @@
 	Terukur dari Aspen: `sticky top-[60px]` pada sel kiri setinggi 1728px.
 -->
 <section class="pinned" aria-labelledby="work-head">
-	<div class="pinned__left" data-backdrop-focus="panel">
+	<div class="pinned__left">
 		<svg
 			class="pinned__curve"
 			viewBox="0 0 100 100"
@@ -754,13 +754,38 @@
 			height: calc(100svh - var(--topbar-h));
 		}
 
+		/* Latar 3D tetap satu komposisi full-grid yang konstan. Koridor ini
+		   hanya membuka permukaan konten di sekitar sumbu tengah; objek tidak
+		   dipindahkan atau diskalakan ulang saat section ini di-scroll. */
+		.pinned {
+			--pinned-gutter: clamp(72px, 8vw, 120px);
+		}
+
+		.pinned__right {
+			gap: 0;
+			background: transparent;
+		}
+
 		.pinned__right li {
 			display: flex;
+			background: transparent;
+			border-bottom: 1px solid var(--rule);
+		}
+
+		.pinned__right li:last-child {
+			border-bottom: 0;
 		}
 
 		.pinned__row {
 			width: 100%;
 			align-content: center;
+			padding-left: calc(var(--pinned-gutter) + 24px);
+			/* Backing 88% menjaga --ink-3 pada kontras terburuk 5.29:1. */
+			background: linear-gradient(
+				to right,
+				transparent 0 var(--pinned-gutter),
+				rgb(255 255 255 / 88%) var(--pinned-gutter)
+			);
 		}
 	}
 

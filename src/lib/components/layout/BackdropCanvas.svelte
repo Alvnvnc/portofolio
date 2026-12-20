@@ -23,14 +23,24 @@
 	type FocusTarget = { element: HTMLElement; rect: FocusRect } | null;
 
 	/**
-	 * Pilih target yang sedang terlihat. `data-backdrop-focus="grid"` memakai
-	 * seluruh viewport agar objek berada di sumbu tengah grid; target panel
-	 * memakai kotaknya sendiri. Jika beberapa target terlihat, yang area
-	 * tampilnya terbesar menang; `.window` biasa menjadi fallback.
+	 * `data-backdrop-focus="grid"` adalah target konstan untuk home: seluruh
+	 * viewport dipakai pada setiap posisi scroll, sehingga objek tetap berada
+	 * di sumbu tengah dan komposisinya tidak berubah per section. Halaman lain
+	 * memakai target yang terlihat, dengan `.window` sebagai fallback.
 	 * Koordinat tetap koordinat viewport karena kanvasnya fixed.
 	 */
 	function findFocus(): FocusTarget {
 		if (typeof document === 'undefined') return null;
+		// Home mempunyai SATU komposisi latar yang konstan. Jangan berpindah ke
+		// panel pinned atau jendela lain saat scroll: itu membuat background
+		// terasa berubah dari full grid menjadi half grid.
+		const grid = document.querySelector<HTMLElement>('[data-backdrop-focus="grid"]');
+		if (grid) {
+			return {
+				element: grid,
+				rect: { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight }
+			};
+		}
 		let preferred: FocusTarget = null;
 		let fallback: FocusTarget = null;
 		let preferredArea = -1;
@@ -109,7 +119,11 @@
 	});
 
 	$effect(() => {
-		engine?.setMode(mode);
+		const nextMode = mode;
+		engine?.setMode(nextMode);
+		// Saat route berubah, target grid home dapat hilang; hitung ulang fokus
+		// untuk halaman tujuan tanpa menunggu scroll berikutnya.
+		engine?.setFocus(readFocus());
 	});
 </script>
 

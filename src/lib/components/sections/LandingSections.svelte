@@ -88,6 +88,14 @@
 			{/each}
 		</ul>
 		<a class="inline-link mono" href="/engineering">See all audit findings &#8594;</a>
+
+		<p class="mono kicker" style="margin-top:32px">Out of scope by design</p>
+		<ul class="scope-out">
+			<li class="mono">No feature merged without a test that would have caught its absence.</li>
+			<li class="mono">No migration without a tested reverse path.</li>
+			<li class="mono">No release without a runbook someone else can follow.</li>
+			<li class="mono">No claim on this site without a system still serving traffic.</li>
+		</ul>
 	</div>
 	<div class="c grey">
 		<p class="mono kicker">Stack</p>
@@ -197,14 +205,19 @@
 	</div>
 </section>
 
-<!-- ============ STANDARDS (1728px): kolom kiri sticky, 12 kontrak bergulir ============ -->
+<!-- ============ STANDARDS: kolom kiri sticky, kontrak engineering bergulir ============ -->
 <section class="band standards" aria-labelledby="std-head">
 	<div class="c grey sticky-left">
 		<h2 id="std-head" class="big-title">Standards<br />enforced<br />by CI.</h2>
 		<p class="mono note">
-			Twelve contracts that fail the build, not the reviewer. Each one exists because a
-			real defect got through without it.
+			<span class="note-count">{contracts.length}</span> contracts that fail the build, not
+			the reviewer. Each one exists because a real defect got through without it.
 		</p>
+		<dl class="std-facts mono">
+			<div><dt>Enforced in</dt><dd>CI gate</dd></div>
+			<div><dt>Verified by</dt><dd>{stages.length} stages</dd></div>
+			<div><dt>Findings</dt><dd>{findings.length} caught</dd></div>
+		</dl>
 	</div>
 	<ol class="scroll-right contracts-list">
 		{#each contracts as item, i (item.id)}
@@ -412,6 +425,30 @@
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
+	}
+
+	.scope-out {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+	}
+
+	.scope-out li {
+		font-size: 0.7rem;
+		line-height: 1.5;
+		color: var(--ink-2);
+		padding-left: 14px;
+		position: relative;
+	}
+
+	.scope-out li::before {
+		content: '—';
+		position: absolute;
+		left: 0;
+		color: var(--ink-3);
 	}
 
 	.caught {
@@ -928,6 +965,38 @@
 	.edu .mono {
 		font-size: 0.7rem;
 		color: var(--ink-3);
+	}
+
+	.note-count {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.std-facts {
+		margin: 22px 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+
+	.std-facts div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		border-top: 1px solid var(--rule);
+		padding-top: 5px;
+	}
+
+	.std-facts dt {
+		font-size: 0.64rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.std-facts dd {
+		margin: 0;
+		font-size: 0.64rem;
 	}
 
 	.contracts-list {

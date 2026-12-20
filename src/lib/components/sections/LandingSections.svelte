@@ -127,6 +127,7 @@
 				<div class="contract-row">
 					<span class="mono contract-idx">{String(i + 1).padStart(2, '0')}</span>
 					<span class="contract-name">{item.title}</span>
+					<span class="contract-rule">{item.rule}</span>
 					<span class="mono contract-why">{item.why}</span>
 				</div>
 			</li>
@@ -649,8 +650,8 @@
 	.contract-row {
 		display: grid;
 		grid-template-columns: 48px 1fr;
-		gap: 6px 16px;
-		padding: 24px 20px;
+		gap: 8px 16px;
+		padding: 34px 24px;
 	}
 
 	.contract-idx {
@@ -664,11 +665,22 @@
 		letter-spacing: -0.015em;
 	}
 
+	.contract-rule {
+		grid-column: 2;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		color: var(--ink-2);
+		max-width: 52ch;
+	}
+
 	.contract-why {
 		grid-column: 2;
 		font-size: 0.72rem;
 		line-height: 1.5;
 		color: var(--ink-3);
+		max-width: 58ch;
+		padding-top: 6px;
+		border-top: 1px solid rgba(35, 35, 35, 0.15);
 	}
 
 	.pipeline {
@@ -848,26 +860,6 @@
 			grid-column: 3 / 5;
 		}
 
-		.intro {
-			min-height: 910px;
-		}
-
-		.metrics {
-			min-height: 930px;
-		}
-
-		.who {
-			min-height: 1326px;
-		}
-
-		.roles {
-			min-height: 1098px;
-		}
-
-		.team {
-			min-height: 696px;
-		}
-
 		.span-1 {
 			grid-column: span 1;
 		}
@@ -881,19 +873,26 @@
 		}
 
 		/* sticky scroll: kolom kiri menempel, kanan bergulir (pola referensi) */
+		/* WAJIB: tinggi band harus jauh lebih besar dari elemen sticky-nya.
+		   Sebelumnya band 840px sementara sticky 839px, jadi tidak ada ruang
+		   untuk menempel dan kolom kiri ikut tergulir (sticky mati). */
+		/* Tinggi datang dari ISI (12 baris kontrak), bukan min-height palsu.
+		   Padding baris yang membuat kolom kanan cukup panjang untuk sticky. */
 		.standards {
 			align-items: start;
 		}
 
+		/* Jangan paksa 100svh: tinggi alami lebih pendek dari induknya, jadi
+		   sticky punya ruang menempel sepanjang kolom kanan bergulir. Memaksa
+		   100svh membuat elemen hampir setinggi induk -> sticky mati. */
 		.sticky-left {
 			position: sticky;
 			top: var(--topbar-h);
-			height: calc(100svh - var(--topbar-h));
-			max-height: calc(100svh - var(--topbar-h));
-			overflow: hidden;
+			align-self: start;
 			display: flex;
 			flex-direction: column;
-			justify-content: space-between;
+			justify-content: flex-start;
+			gap: 28px;
 		}
 
 

@@ -107,6 +107,11 @@
 					<span class="pinned__name">{project.title}</span>
 					<span class="mono pinned__go" aria-hidden="true">&#8594;</span>
 					<span class="pinned__sub">{project.subtitle}</span>
+					<span class="mono pinned__meta">
+						{#each project.metrics.slice(0, 2) as m (m.label)}
+							<span>{m.value} &middot; {m.label}</span>
+						{/each}
+					</span>
 				</a>
 			</li>
 		{/each}
@@ -379,8 +384,8 @@
 	.pinned__row {
 		display: grid;
 		grid-template-columns: 1fr auto;
-		gap: 8px 16px;
-		padding: 22px 20px;
+		gap: 10px 16px;
+		padding: 52px 24px;
 		text-decoration: none;
 		color: var(--ink);
 	}
@@ -410,8 +415,20 @@
 		color: var(--ink-2);
 	}
 
-	.pinned__row:hover .pinned__sub {
+	.pinned__row:hover .pinned__sub,
+	.pinned__row:hover .pinned__meta {
 		color: #c9c9c9;
+	}
+
+	.pinned__meta {
+		grid-column: 1 / -1;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin-top: 6px;
+		font-size: 0.7rem;
+		letter-spacing: 0.02em;
+		color: var(--ink-3);
 	}
 
 	.pinned__row:hover {
@@ -429,13 +446,19 @@
 			align-items: start;
 		}
 
+		/* Tinggi dari ISI: 8 baris proyek, padding besar. Itu sekaligus memberi
+		   ruang menempel untuk kolom kiri (tanpa min-height palsu). */
+		.pinned {
+			align-items: start;
+		}
+
 		/* Inti sticky scroll: kolom kiri menempel, kolom kanan bergulir. */
+		/* Tinggi alami, bukan 100svh: supaya sticky benar-benar menempel
+		   selama kolom kanan bergulir. */
 		.pinned__left {
 			position: sticky;
 			top: var(--topbar-h);
-			height: calc(100svh - var(--topbar-h));
-			max-height: calc(100svh - var(--topbar-h));
-			overflow: hidden;
+			align-self: start;
 		}
 
 		.pinned__right li {

@@ -663,7 +663,6 @@ uniform float uBodyFlat;
 uniform vec4 uArcA;
 uniform vec4 uArcB;
 uniform float uBandOn;
-uniform vec2 uFocusCenter;
 // Irisan kiri-bawah: (y_mulai, lebar_tepi, kemiringan). Melengkapi pita utama
 // di bagian bawah sel. Terukur: IoU gabungan 95.8%.
 uniform vec3 uPaper;
@@ -707,28 +706,23 @@ void main() {
 		texture(tDye, vUv + vec2(0.0, tx.y)).r - texture(tDye, vUv - vec2(0.0, tx.y)).r
 	);
 
-	// Pita bentuk = bentuk DEPAN: di referensi ia bidang abu solid yang menimpa
-	// medan dither maupun badan objek 3D.
-	//
-	// Parameter busur diukur pada referensi 1440x900. Di layar lain (mobile
-	// 390x844) angka itu salah skala sehingga pita memenuhi seluruh layar.
-	// Semua dikalikan faktor k = lebar_kanvas / 1440.
-	float k = max(uResolution.x / 1440.0, 0.001);
-	float cellTop = (uResolution.y / 900.0) * 61.0;
-	float cellBot = min(uResolution.y, (uResolution.y / 900.0) * 481.0);
+	// Dua bidang abu simetris untuk SELURUH grid, bukan satu sel kanan.
+	// Koordinat dikonversi ke bingkai referensi 1440x900 terlebih dahulu,
+	// sehingga busur tetap proporsional di desktop dan portrait. Cermin
+	// terhadap x=720 (sumbu grid), bukan terhadap jendela 3D: dengan itu
+	// ujung lancip kiri dan kanan bertemu di tengah seperti pintu/gapura.
 	vec2 acPx = vec2(fragPx.x, uResolution.y - fragPx.y);
-	float dA = length(acPx - uArcA.xy * k) - uArcA.z * k;
-	float dB = length(acPx - uArcB.xy * k) - uArcB.z * k;
-	// Cermin pita: busur dipantulkan terhadap PUSAT JENDELA 3D, bukan lebar
-	// kanvas. Memantulkan terhadap lebar kanvas menaruh salinannya di luar
-	// jendela (terukur: pita tetap hanya satu baji).
-	vec2 mirrorPx = vec2(2.0 * uFocusCenter.x - acPx.x, acPx.y);
-	float dAm = length(mirrorPx - uArcA.xy * k) - uArcA.z * k;
-	float dBm = length(mirrorPx - uArcB.xy * k) - uArcB.z * k;
+	vec2 refScale = max(uResolution / vec2(1440.0, 900.0), vec2(0.001));
+	vec2 refPx = acPx / refScale;
+	float dA = length(refPx - uArcA.xy) - uArcA.z;
+	float dB = length(refPx - uArcB.xy) - uArcB.z;
+	vec2 mirrorPx = vec2(1440.0 - refPx.x, refPx.y);
+	float dAm = length(mirrorPx - uArcA.xy) - uArcA.z;
+	float dBm = length(mirrorPx - uArcB.xy) - uArcB.z;
 	float bandR = step(0.0, dA) * step(dB, 0.0);
 	float bandL = step(0.0, dAm) * step(dBm, 0.0);
-	float inCell = step(cellTop, acPx.y) * step(acPx.y, cellBot);
-	float band = max(bandR, bandL) * inCell * uBandOn;
+	// Tidak ada lagi pembatas satu baris: pita mengalir melalui seluruh grid.
+	float band = max(bandR, bandL) * uBandOn;
 
 	if (scene.a < 0.5) {
 		vec3 bg = uPaper;
@@ -959,7 +953,6 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 		'uArcA',
 		'uArcB',
 		'uBandOn',
-		'uFocusCenter',
 	]);
 	const emptyVao = gl.createVertexArray();
 	if (!emptyVao) throw new Error('createVertexArray gagal');
@@ -1673,22 +1666,9 @@ function buildEngine(gl: WebGL2RenderingContext, opts: TopologyEngineOptions): T
 	// tepi kanan 0.9px. Koordinat sudah dalam px viewport (sel mulai x=720,y=61).
 	gl.uniform4f(compU.uArcA, -35, 591, 897, 0);
 	gl.uniform4f(compU.uArcB, 242, 640, 733, 0);
-	// Pita bentuk adalah instrumen komposisi hero 2 kolom di desktop: busurnya
-	// diukur pada bingkai 1440x900. Di portrait bingkai itu tidak ada (sel
-	// menumpuk 1 kolom), dan memaksakan busur yang sama menghasilkan serpihan
-	// abu nyasar. Jadi pita hanya aktif saat bingkai landscape.
-	gl.uniform1f(compU.uBandOn, window.innerWidth / window.innerHeight >= 1 ? 1.0 : 0.0);
-	if (focus) {
-		// Pusat jendela 3D dalam piksel kanvas (y dari bawah, seperti fragCoord).
-		const dprNow = canvas.width / Math.max(1, width);
-		gl.uniform2f(
-			compU.uFocusCenter,
-			(focus.x + focus.w / 2) * dprNow,
-			canvas.height - (focus.y + focus.h / 2) * dprNow
-		);
-	} else {
-		gl.uniform2f(compU.uFocusCenter, canvas.width / 2, canvas.height / 2);
-	}
+	// Koordinat busur sudah dinormalisasi di shader, jadi komposisi dua sisi
+	// tetap utuh pada landscape maupun portrait.
+	gl.uniform1f(compU.uBandOn, 1.0);
 	gl.uniform1f(compU.uSplit, 0.22);
 	gl.uniform1f(compU.uFieldDensity, 0.5);
 	gl.uniform1f(compU.uFlat, 1.0);

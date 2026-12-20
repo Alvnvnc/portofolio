@@ -25,6 +25,11 @@
 			code: '03',
 			label: 'Distroless rollout',
 			legend: 'Kubernetes: non-root images under 50 MB, atomic rollout'
+		},
+		spine: {
+			code: '04',
+			label: 'Layered spine',
+			legend: 'A shifting stack of solid structural layers'
 		}
 	};
 

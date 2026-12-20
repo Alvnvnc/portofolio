@@ -15,7 +15,7 @@
 	 * Teks tetap milik Alvin. Detail CV tidak ditumpuk di sini; halaman /work dan
 	 * /resume yang memuatnya, dan sel-sel di bawah ini mengarahkan ke sana.
 	 */
-	import { personalInfo, proofMetrics, projects, experiences, engineeringContracts } from '$lib/data/portfolio';
+	import { personalInfo, proofMetrics, projects, experiences } from '$lib/data/portfolio';
 	import LandingSections from '$lib/components/sections/LandingSections.svelte';
 
 	const featured = projects.slice(0, 3);
@@ -24,7 +24,7 @@
 	const workList = projects;
 </script>
 
-<section class="sheet" aria-labelledby="hero-name">
+<section class="sheet" aria-labelledby="hero-name" data-backdrop-focus="grid">
 	<!-- baris 1: nama + jendela 3D -->
 	<div class="c name span-2">
 		<h1 id="hero-name" class="monument">
@@ -102,53 +102,27 @@
 </section>
 
 <!--
-	Sticky scroll, seperti referensi: kolom kiri (judul + metrik) menempel di
-	top:60px sementara kolom kanan (daftar kerja) bergulir di bawahnya.
+	Sticky scroll, seperti referensi: kolom kiri (judul di atas bidang kurva)
+	menempel di top:60px sementara kolom kanan (daftar kerja) bergulir di bawahnya.
 	Terukur dari Aspen: `sticky top-[60px]` pada sel kiri setinggi 1728px.
 -->
 <section class="pinned" aria-labelledby="work-head">
-	<div class="pinned__left">
+	<div class="pinned__left" data-backdrop-focus="panel">
+		<svg
+			class="pinned__curve"
+			viewBox="0 0 100 100"
+			preserveAspectRatio="none"
+			aria-hidden="true"
+		>
+			<path d="M0 0H100V42C82 44 72 63 54 73C35 84 17 82 0 94Z" />
+		</svg>
 		<h2 id="work-head" class="pinned__title">
 			Selected<br />work that<br />compounds.
 		</h2>
-		<!-- Bukan angka lagi: angka sudah ada di section Verified. Di sini
-		     konteks cara kerja supaya tidak mengulang metrik yang sama. -->
-		<!-- Isi panel kiri dulu hanya 3 angka (344px), jadi 49% layar kiri kosong
-		     selama 1578px scroll. Sekarang diisi ringkasan yang memang informatif
-		     saat dibaca lama: sektor, tumpukan, dan cara verifikasi. -->
-		<div class="pinned__body">
-			<dl class="pinned__metrics">
-				<div>
-					<dt class="mono">Projects shipped</dt>
-					<dd class="pinned__value">{projects.length}</dd>
-				</div>
-				<div>
-					<dt class="mono">Engineering contracts</dt>
-					<dd class="pinned__value">{engineeringContracts.length}</dd>
-				</div>
-			</dl>
-
-			<p class="mono pinned__kicker">Sectors</p>
-			<ul class="pinned__sectors">
-				{#each ['MIS / Education', 'IoT / Telemetry', 'Web / CMS'] as sector (sector)}
-					<li class="mono">{sector}</li>
-				{/each}
-			</ul>
-
-			<p class="mono pinned__kicker">Stack in production</p>
-			<ul class="pinned__stack">
-				{#each ['Go', 'TypeScript', 'PostgreSQL 16', 'Redis', 'Docker', 'Nginx'] as tech (tech)}
-					<li class="mono">{tech}</li>
-				{/each}
-			</ul>
-
-			<p class="mono pinned__kicker">How each entry is verified</p>
-			<p class="pinned__note">
-				Every row is a system still serving requests. Metrics come from
-				production dashboards and migration logs, not from estimates.
-			</p>
-			<a class="pinned__link mono" href="/work">All {projects.length} case studies &#8594;</a>
-		</div>
+		<!-- Panel kiri sengaja TIDAK memuat metrik/sektor/stack. Isi itu hanya
+		     menambal ruang kosong; pemilik memilih cara yang lebih baik: bentuk
+		     kurva membuka latar 3D di bawahnya, jadi ruang kosong itu menjadi
+		     bagian dari komposisi, bukan teks tambahan. -->
 	</div>
 	<ul class="pinned__right">
 		{#each workList as project (project.slug)}
@@ -288,7 +262,11 @@
 	.c {
 		min-width: 0;
 		padding: 20px;
-		background: var(--paper);
+		/* Latar tembus supaya kanvas 3D mengisi seluruh grid, bukan hanya
+		   jendela kanan. Alpha dipilih dari uji visual dan compositing warna
+		   teks aktual: ink utama minimum 8.27:1; label muted terburuk 5.01:1
+		   pada sel gelap (tetap di atas WCAG AA untuk teks normal). */
+		background: rgb(255 255 255 / 82%);
 	}
 
 	/* Jendela 3D: tanpa latar, tanpa isi. Kanvas fixed terlihat menembusnya. */
@@ -303,6 +281,22 @@
 		flex-direction: column;
 		justify-content: space-between;
 		gap: 24px;
+		/* Nama tidak menutup seluruh sel dengan putih. Backing hanya mengikuti
+		   teks, sehingga latar 3D dan dua bidang abu tetap tajam di sekitarnya.
+		   Backing 92% memberi kontras terburuk terhitung 13.47:1 untuk ink
+		   utama dan 9.75:1 untuk --ink-2. */
+		background: transparent;
+	}
+
+	.name > .monument,
+	.name > .place {
+		align-self: flex-start;
+		box-sizing: border-box;
+		width: fit-content;
+		max-width: 100%;
+		padding: 8px 12px;
+		margin-left: -12px;
+		background: rgb(255 255 255 / 92%);
 	}
 
 	.monument {
@@ -326,7 +320,7 @@
 	}
 
 	.dark {
-		background: var(--cell-dark);
+		background: rgb(35 35 35 / 92%);
 		color: #ffffff;
 		display: flex;
 		flex-direction: column;
@@ -346,7 +340,7 @@
 	}
 
 	.accent {
-		background: var(--cell-accent);
+		background: rgb(161 255 203 / 86%);
 		color: var(--ink);
 		display: flex;
 		flex-direction: column;
@@ -362,7 +356,7 @@
 	}
 
 	.grey {
-		background: var(--grey-cell);
+		background: rgb(217 217 217 / 84%);
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -608,10 +602,10 @@
 		display: grid;
 		grid-template-columns: 1fr;
 		gap: 1px;
-		/* Grey, bukan --rule (#232323): kolom sticky lebih pendek dari barisnya,
-		   jadi sisa ruang menampilkan latar induk. Dengan rule, sisa itu jadi
-		   blok hitam besar. Grey sesuai warna kolom kiri referensi. */
-		background: var(--grey-cell);
+		/* Section harus transparan: latar 3D fixed di belakangnya mengisi
+		   bagian yang dibuka oleh kurva panel kiri. Latar abu hanya ada pada
+		   SVG .pinned__curve, bukan pada seluruh section. */
+		background: transparent;
 		border-top: 1px solid var(--rule);
 		border-bottom: 1px solid var(--rule);
 		/* Penting: tanpa tinggi otomatis, kolom kiri tidak punya ruang menempel. */
@@ -619,50 +613,36 @@
 	}
 
 	.pinned__left {
-		background: transparent;
-		padding: 20px;
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-start;
-		gap: 28px;
-		/* Sticky hanya bisa menempel sejauh (tinggi section - tinggi elemen).
-		   Panel 839px (setinggi layar) hanya menempel 775px; panel 581px
-		   menempel 1033px. Jadi panel dibiarkan ringkas supaya menempel LEBIH
-		   LAMA, dan sisa ruang di bawahnya ditutup oleh latar .pinned::before,
-		   bukan oleh tinggi panel. */
-		position: sticky;
-		top: var(--topbar-h);
 		align-self: start;
-		/* Isi dipaksa mengisi SATU LAYAR penuh. Sebelumnya panel 581px di
-		   viewport 900px selalu menyisakan 319px kosong di bawah — itu sumber
-		   "ruang kosong" yang terlihat. Dengan min-height ini tidak ada sisa.
-		   Konsekuensinya jangkauan sticky memendek (sectionH - panelH), jadi
-		   tinggi baris kanan dirapatkan di bawah untuk mengimbanginya. */
-		min-height: 0;
-		height: auto;
-		justify-content: space-between;
+		height: clamp(360px, 62svh, 520px);
+		padding: 20px;
+		background: transparent;
+		isolation: isolate;
 	}
 
-	@media (min-width: 980px) {
-		.pinned__left {
-			min-height: calc(100svh - var(--topbar-h));
-		}
-	}
-
-	/* Latar kolom kiri setinggi section penuh, supaya area di bawah panel
-	   ringkas tidak tampil sebagai lubang putih. */
-	.pinned::before {
-		content: '';
+	/* Bidang abu berbentuk kurva. SVG ini transparan di luar path, sehingga
+	   kanvas fixed (dither + 3D) benar-benar terlihat di bawahnya. Berbeda
+	   dari polygon sebelumnya: tepi bawah adalah cubic bezier, bukan garis
+	   patah, dan tidak ada latar section yang menutupinya. */
+	.pinned__curve {
 		position: absolute;
-		inset: 0 auto 0 0;
-		width: 50%;
-		background: var(--grey-cell);
-		border-right: 1px solid var(--rule);
-		pointer-events: none;
+		inset: 0;
 		z-index: 0;
+		width: 100%;
+		height: 100%;
+		fill: var(--grey-cell);
+		pointer-events: none;
 	}
 
-	.pinned__left,
+	.pinned__title {
+		position: relative;
+		z-index: 1;
+	}
+
 	.pinned__right {
 		position: relative;
 		z-index: 1;
@@ -675,78 +655,6 @@
 		line-height: 0.98;
 		letter-spacing: -0.035em;
 		text-transform: uppercase;
-	}
-
-	.pinned__body {
-		display: flex;
-		flex-direction: column;
-		gap: 0;
-	}
-
-	.pinned__metrics {
-		margin: 0;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 16px;
-	}
-
-	.pinned__kicker {
-		margin: 26px 0 8px;
-		font-size: var(--fs-label);
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--ink-3);
-	}
-
-	.pinned__sectors,
-	.pinned__stack {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-
-	.pinned__sectors li,
-	.pinned__stack li {
-		font-size: var(--fs-label);
-		letter-spacing: 0.04em;
-		border: 1px solid var(--rule);
-		padding: 3px 8px;
-	}
-
-	.pinned__note {
-		margin: 0;
-		font-size: var(--fs-meta);
-		line-height: 1.55;
-		color: var(--ink-2);
-		max-width: 46ch;
-	}
-
-	.pinned__link {
-		margin-top: 16px;
-		font-size: var(--fs-label);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--ink);
-		text-decoration: none;
-		border-bottom: 1px solid var(--ink);
-		align-self: flex-start;
-	}
-
-	.pinned__metrics dt {
-		font-size: var(--fs-meta);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--ink-3);
-	}
-
-	.pinned__value {
-		margin: 0;
-		font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-		line-height: 1;
-		letter-spacing: -0.02em;
 	}
 
 	.pinned__right {
@@ -843,6 +751,7 @@
 			position: sticky;
 			top: var(--topbar-h);
 			align-self: start;
+			height: calc(100svh - var(--topbar-h));
 		}
 
 		.pinned__right li {

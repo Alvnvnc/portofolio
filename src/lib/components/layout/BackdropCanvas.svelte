@@ -19,18 +19,49 @@
 	let ready = $state(false);
 	let cleanupSync: (() => void) | null = null;
 
+	type FocusRect = { x: number; y: number; w: number; h: number };
+	type FocusTarget = { element: HTMLElement; rect: FocusRect } | null;
+
 	/**
-	 * Kotak jendela 3D pertama di halaman (sel transparan), dalam koordinat
-	 * viewport. Mesin memakai ini supaya bentuk duduk DI DALAM jendela, bukan
-	 * di tengah layar — tanpa ini hanya potongan bentuk yang terlihat.
+	 * Pilih target yang sedang terlihat. `data-backdrop-focus="grid"` memakai
+	 * seluruh viewport agar objek berada di sumbu tengah grid; target panel
+	 * memakai kotaknya sendiri. Jika beberapa target terlihat, yang area
+	 * tampilnya terbesar menang; `.window` biasa menjadi fallback.
+	 * Koordinat tetap koordinat viewport karena kanvasnya fixed.
 	 */
-	function readFocus() {
+	function findFocus(): FocusTarget {
 		if (typeof document === 'undefined') return null;
-		const win = document.querySelector('.window');
-		if (!win) return null;
-		const r = win.getBoundingClientRect();
-		if (r.width < 20 || r.height < 20) return null;
-		return { x: r.left, y: r.top, w: r.width, h: r.height };
+		let preferred: FocusTarget = null;
+		let fallback: FocusTarget = null;
+		let preferredArea = -1;
+		let fallbackArea = -1;
+		for (const element of document.querySelectorAll<HTMLElement>('[data-backdrop-focus], .window')) {
+			const r = element.getBoundingClientRect();
+			if (r.width < 20 || r.height < 20 || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+			const visibleW = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+			const visibleH = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+			const area = visibleW * visibleH;
+			// `grid` berarti satu komposisi untuk seluruh viewport/grid, bukan
+			// objek yang dikurung di dalam satu sel kanan.
+			const rect = element.getAttribute('data-backdrop-focus') === 'grid'
+				? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight }
+				: { x: r.left, y: r.top, w: r.width, h: r.height };
+			const target = { element, rect };
+			if (element.hasAttribute('data-backdrop-focus')) {
+				if (area > preferredArea) {
+					preferred = target;
+					preferredArea = area;
+				}
+			} else if (area > fallbackArea) {
+				fallback = target;
+				fallbackArea = area;
+			}
+		}
+		return preferred ?? fallback;
+	}
+
+	function readFocus(): FocusRect | null {
+		return findFocus()?.rect ?? null;
 	}
 
 	onMount(() => {
@@ -46,12 +77,25 @@
 				focus: readFocus()
 			});
 			ready = !!engine;
-			// Jendela bergerak saat resize / konten memuat: ikuti.
-			const sync = () => engine?.setFocus(readFocus());
-			window.addEventListener('resize', sync, { passive: true });
-			const t = window.setTimeout(sync, 400);
+
+			// Hanya berpindah saat target fokus berganti (atau resize). Jangan
+			// membangun ulang framebuffer pada setiap pixel scroll.
+			let lastElement: HTMLElement | null = null;
+			const sync = (force = false) => {
+				const target = findFocus();
+				if (!force && target?.element === lastElement) return;
+				lastElement = target?.element ?? null;
+				engine?.setFocus(target?.rect ?? null);
+			};
+			const onScroll = () => sync();
+			const onResize = () => sync(true);
+			sync(true);
+			window.addEventListener('scroll', onScroll, { passive: true });
+			window.addEventListener('resize', onResize, { passive: true });
+			const t = window.setTimeout(() => sync(true), 400);
 			cleanupSync = () => {
-				window.removeEventListener('resize', sync);
+				window.removeEventListener('scroll', onScroll);
+				window.removeEventListener('resize', onResize);
 				window.clearTimeout(t);
 			};
 		});

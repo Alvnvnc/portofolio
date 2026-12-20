@@ -53,11 +53,20 @@ export interface ProjectDecision {
 }
 
 export interface ProjectScreenshot {
+	id?: string;
 	src: string;
 	alt: string;
 	caption: string;
 	width: number;
 	height: number;
+}
+
+export interface ProjectEvidence {
+	claim: string;
+	detail: string;
+	source: string;
+	caveat: string;
+	captureId?: string;
 }
 
 export interface Project {
@@ -81,6 +90,7 @@ export interface Project {
 	decisions: ProjectDecision[];
 	whatBroke?: string[]; // references AuditFinding.id
 	verification: string[];
+	evidence?: ProjectEvidence[];
 	limitations: string[];
 	techStack: string[];
 	diagramKind?: DiagramKind;

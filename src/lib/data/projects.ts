@@ -142,8 +142,43 @@ export const projects: Project[] = [
 			'Automated CI secret-strength validation rejecting placeholder/weak credentials and auto-seeding JWT RS256 keypairs',
 			'219 live protocol benchmark runs against Raspberry Pi 4 Model B Rev 1.4 gateway'
 		],
+		evidence: [
+			{
+				claim: 'Multi-tenant access across two IoT products',
+				detail:
+					'The preserved Administration Hub shows 9 registered users, 4 tenants, 2 active services, and POME + LecSens marked healthy.',
+				source: 'Portal IoT Administration Hub · archived lab capture',
+				caveat: 'Point-in-time evidence from the archived Aug 2026 deployment; the public tunnel is offline.',
+				captureId: 'portal-hub'
+			},
+			{
+				claim: '22/22 sensors active with 93% collection success',
+				detail:
+					'The same operations snapshot records 1/1 nodes online, 1 active pond, and 1/1 schedules running.',
+				source: 'POME Operations snapshot · Data monitoring',
+				caveat: 'A capture-time operational sample, not a current uptime or long-term reliability guarantee.',
+				captureId: 'operations-snapshot'
+			},
+			{
+				claim: '219 completed runs across five protocol targets',
+				detail:
+					'HTTP, WebSocket, CoAP, FCP, and MQTT were exercised on a Raspberry Pi 4 Model B Rev 1.4.',
+				source: 'Protocol Metrics Runner · completed counter and hardware selector',
+				caveat:
+					'The capture also shows a user-cancelled FCP batch; 219 completed is not a claim of five clean passes.',
+				captureId: 'protocol-metrics'
+			},
+			{
+				claim: 'Delivery guards and rollback behavior have named records',
+				detail:
+					'The CI description covers test/race, coverage, SonarQube, gosec, and Trivy; the rollout finding cites Pipeline 3304 and .gitlab-ci.yml.',
+				source: 'GitLab Pipeline 3304 · .gitlab-ci.yml · thesis repository',
+				caveat: 'Private university repository; no public pipeline log is linked from this page.'
+			}
+		],
 		limitations: [
 			'Public lab tunnels (portal-iot.iimlab.id / pome.iimlab.id) went offline after the Aug 2026 research cycle wrapped up.',
+			'The preserved Protocol Metrics capture includes a user-cancelled FCP batch; the 219 completed-run counter is not a clean pass for every protocol.',
 			'Protocol Metrics Runner UI still had a minor zero-timestamp formatting display bug on unrun/cancelled protocol cards.'
 		],
 		techStack: [
@@ -166,23 +201,29 @@ export const projects: Project[] = [
 		diagramKind: 'pome',
 		screenshots: [
 			{
+				id: 'portal-hub',
 				src: '/images/projects/portal-iot-hub.webp',
-				alt: 'Portal IoT administration hub showing tenants, registered services, and SSO platforms',
-				caption: 'Portal IoT Administration Hub unifying POME and LecSens via multi-tenant SSO.',
+				alt: 'Portal IoT administration hub showing 9 users, 4 tenants, 2 active services, and healthy POME and LecSens platforms',
+				caption:
+					'Archived Administration Hub: 9 users, 4 tenants, 2 active services; POME and LecSens shown healthy. Point-in-time lab capture, not live status.',
 				width: 1440,
 				height: 848
 			},
 			{
+				id: 'operations-snapshot',
 				src: '/images/projects/pome-dashboard.webp',
-				alt: 'POME operational dashboard showing 22 active sensors and real-time threshold alerts',
-				caption: 'POME operational dashboard (22/22 active sensors, 93% collection success, live alerts).',
+				alt: 'POME operations snapshot showing 1/1 nodes online, 22/22 sensors active, 1 active pond, 1/1 schedules running, and 93% collection success',
+				caption:
+					'Archived operations snapshot: 1/1 nodes online, 22/22 sensors active, 1 active pond, 1/1 schedules running, and 93% collection success.',
 				width: 1440,
 				height: 811
 			},
 			{
+				id: 'protocol-metrics',
 				src: '/images/projects/pome-protocol-metrics.webp',
-				alt: 'Protocol Metrics Runner comparing HTTP, WebSocket, CoAP, FCP, and MQTT against Raspberry Pi 4',
-				caption: 'Protocol Metrics Runner benchmarking 5 transport protocols (219 completed runs on RPi 4).',
+				alt: 'Protocol Metrics Runner showing 219 completed runs, five protocol targets, Raspberry Pi 4 hardware, and a user-cancelled FCP batch',
+				caption:
+					'Protocol Metrics Runner: 219 completed runs on Raspberry Pi 4 Model B Rev 1.4. The preserved FCP user-cancelled batch remains visible; completed does not mean all batches passed.',
 				width: 1440,
 				height: 821
 			}

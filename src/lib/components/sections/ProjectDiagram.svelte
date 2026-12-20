@@ -8,13 +8,23 @@
 		h: number;
 		label: string;
 		sub?: string;
+		sub2?: string;
 		fill?: string;
 		shape?: 'box' | 'db' | 'pill';
 		dashed?: boolean;
 	};
 
 	type Edge = { d: string; dashed?: boolean };
-	type Diagram = { nodes: Node[]; edges: Edge[]; aria: string };
+	type Lane = { x: number; y: number; w: number; h: number };
+	type Annotation = { x: number; y: number; label: string };
+	type Diagram = {
+		nodes: Node[];
+		edges: Edge[];
+		aria: string;
+		viewBox?: string;
+		lanes?: Lane[];
+		annotations?: Annotation[];
+	};
 
 	const surface = 'var(--surface)';
 	const soft = 'var(--accent-soft)';
@@ -49,27 +59,76 @@
 			]
 		},
 		pome: {
-			aria: 'POME and Portal IoT architecture: HTTP, WebSocket, CoAP, MQTT, and binary FCP into Go microservices behind Traefik and Kong, with PostgreSQL, InfluxDB, Redis, and Python ML over Kubernetes.',
+			aria: 'Portal IoT access plane: researchers and apps through Traefik TLS to the API gateway, SSO, RBAC, service registry, isolated PostgreSQL databases, and Redis. POME telemetry plane: five protocols into ingestion and scheduling, PostgreSQL and InfluxDB, then Python ML prediction. Cross-cutting GitLab CI, Kustomize, Kubernetes, VPS, EC2, Prometheus, and Grafana.',
+			viewBox: '0 0 720 420',
+			lanes: [
+				{ x: 10, y: 30, w: 700, h: 140 },
+				{ x: 10, y: 202, w: 700, h: 134 }
+			],
+			annotations: [
+				{ x: 18, y: 22, label: 'PORTAL IOT · ACCESS + TENANCY' },
+				{ x: 18, y: 194, label: 'POME · TELEMETRY + PREDICTION' },
+				{ x: 18, y: 348, label: 'DELIVERY + OBSERVABILITY · CROSS-CUTTING' }
+			],
 			edges: [
-				{ d: 'M112 132 H144' },
-				{ d: 'M264 132 H296' },
-				{ d: 'M408 118 H442 V76 H472' },
-				{ d: 'M408 144 H442 V202 H472' },
-				{ d: 'M408 132 H560' },
-				{ d: 'M352 298 V254', dashed: true }
+				{ d: 'M146 104 H166' },
+				{ d: 'M270 104 H290' },
+				{ d: 'M414 104 H434' },
+				{ d: 'M574 92 H584 V64 H594' },
+				{ d: 'M574 116 H584 V138 H594' },
+				{ d: 'M156 257 H196' },
+				{ d: 'M336 244 H356 V235 H386' },
+				{ d: 'M336 272 H356 V301 H386' },
+				{ d: 'M504 301 H534 V270 H564' }
 			],
 			nodes: [
-				{ x: 18, y: 56, w: 94, h: 22, label: 'http', shape: 'pill' },
-				{ x: 18, y: 86, w: 94, h: 22, label: 'websocket', shape: 'pill' },
-				{ x: 18, y: 116, w: 94, h: 22, label: 'coap', shape: 'pill' },
-				{ x: 18, y: 146, w: 94, h: 22, label: 'mqtt', shape: 'pill', fill: soft },
-				{ x: 18, y: 176, w: 94, h: 22, label: 'fcp (tcp)', shape: 'pill' },
-				{ x: 144, y: 98, w: 120, h: 68, label: 'portal sso', sub: '4 go services', fill: alt },
-				{ x: 296, y: 94, w: 112, h: 76, label: 'pome api', sub: '377k+ runs', fill: soft },
-				{ x: 472, y: 48, w: 54, h: 56, label: 'pg', shape: 'db' },
-				{ x: 472, y: 174, w: 54, h: 56, label: 'influx', shape: 'db', fill: soft },
-				{ x: 560, y: 104, w: 62, h: 56, label: 'ml', sub: 'grpc', fill: alt },
-				{ x: 144, y: 298, w: 478, h: 46, label: 'gitlab 4-stage ci · sonarqube · gosec · trivy · k8s kustomize', dashed: true }
+				{ x: 18, y: 74, w: 128, h: 60, label: 'portal users', sub: 'research + apps', fill: alt },
+				{ x: 166, y: 74, w: 104, h: 60, label: 'traefik', sub: 'tls ingress', fill: alt },
+				{ x: 290, y: 74, w: 124, h: 60, label: 'api gateway', sub: 'jwt + routing', fill: soft },
+				{ x: 434, y: 68, w: 140, h: 72, label: 'sso + rbac', sub: 'service registry', fill: soft },
+				{ x: 594, y: 42, w: 108, h: 44, label: 'pg / service', shape: 'db' },
+				{ x: 594, y: 112, w: 108, h: 52, label: 'redis', sub: 'session/rate', fill: alt },
+				{
+					x: 18,
+					y: 222,
+					w: 138,
+					h: 70,
+					label: '5 protocols',
+					sub: 'http · ws · coap',
+					sub2: 'mqtt · fcp',
+					fill: alt
+				},
+				{
+					x: 196,
+					y: 222,
+					w: 140,
+					h: 70,
+					label: 'pome api',
+					sub: 'ingest + schedule',
+					sub2: '10s scheduler',
+					fill: soft
+				},
+				{ x: 386, y: 206, w: 118, h: 58, label: 'postgresql', sub: 'pond facts' },
+				{ x: 386, y: 272, w: 118, h: 58, label: 'influxdb', sub: '10s telemetry', fill: soft },
+				{
+					x: 564,
+					y: 235,
+					w: 138,
+					h: 70,
+					label: 'python ml',
+					sub: 'prediction api',
+					sub2: 'lab ml team',
+					fill: alt
+				},
+				{
+					x: 10,
+					y: 356,
+					w: 700,
+					h: 52,
+					label: 'gitlab ci → kustomize dev/prod → kubernetes / vps / ec2',
+					sub: 'quality · security · build · deploy · prometheus + grafana',
+					dashed: true
+				}
 			]
 		},
 		portal: {
@@ -174,11 +233,30 @@
 		}
 	};
 
-	let { kind = 'pome' }: { kind?: DiagramKind } = $props();
+	let { kind = 'pome', detailed = false }: { kind?: DiagramKind; detailed?: boolean } = $props();
 	const diagram = $derived(diagrams[kind] ?? diagrams.pome);
+
+	function labelY(node: Node): number {
+		const center = node.y + node.h / 2;
+		if (node.sub2) return center - 18;
+		if (node.sub) return center - 6;
+		return center + 4;
+	}
+
+	function subY(node: Node): number {
+		const center = node.y + node.h / 2;
+		return node.sub2 ? center + 2 : center + 14;
+	}
 </script>
 
-<svg viewBox="0 0 640 364" class="diagram" role="img" aria-label={diagram.aria}>
+<svg
+	viewBox={diagram.viewBox ?? '0 0 640 364'}
+	class="diagram"
+	class:detailed
+	class:pome={kind === 'pome'}
+	role="img"
+	aria-label={diagram.aria}
+>
 	<defs>
 		<marker
 			id="arw-{kind}"
@@ -193,6 +271,14 @@
 		</marker>
 	</defs>
 
+	{#each diagram.lanes ?? [] as lane, i (i)}
+		<rect class="lane" x={lane.x} y={lane.y} width={lane.w} height={lane.h} />
+	{/each}
+
+	{#each diagram.annotations ?? [] as annotation, i (i)}
+		<text class="annotation" x={annotation.x} y={annotation.y}>{annotation.label}</text>
+	{/each}
+
 	{#each diagram.edges as edge, i (i)}
 		<path
 			class="edge"
@@ -204,7 +290,7 @@
 
 	{#each diagram.nodes as node, i (i)}
 		{#if node.shape === 'db'}
-			<g>
+			<g data-shape="db">
 				<rect
 					x={node.x}
 					y={node.y}
@@ -232,7 +318,7 @@
 				</text>
 			</g>
 		{:else if node.shape === 'pill'}
-			<g>
+			<g data-shape="pill">
 				<rect
 					x={node.x}
 					y={node.y}
@@ -248,7 +334,7 @@
 				</text>
 			</g>
 		{:else}
-			<g>
+			<g data-shape={node.dashed ? 'note' : 'box'}>
 				<rect
 					x={node.x}
 					y={node.y}
@@ -263,14 +349,24 @@
 				<text
 					class={node.dashed ? 'sub' : 'lbl'}
 					x={node.x + node.w / 2}
-					y={node.y + (node.sub ? node.h / 2 - 4 : node.h / 2 + 4)}
+					y={labelY(node)}
 					text-anchor="middle"
 				>
 					{node.label}
 				</text>
 				{#if node.sub}
-					<text class="sub" x={node.x + node.w / 2} y={node.y + node.h / 2 + 14} text-anchor="middle">
+					<text class="sub" x={node.x + node.w / 2} y={subY(node)} text-anchor="middle">
 						{node.sub}
+					</text>
+				{/if}
+				{#if node.sub2}
+					<text
+						class="sub"
+						x={node.x + node.w / 2}
+						y={node.y + node.h / 2 + 22}
+						text-anchor="middle"
+					>
+						{node.sub2}
 					</text>
 				{/if}
 			</g>
@@ -283,6 +379,28 @@
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+
+	.diagram.detailed {
+		max-width: 960px;
+		margin-inline: auto;
+	}
+
+	.lane {
+		fill: var(--paper-2);
+		fill-opacity: 0.38;
+		stroke: var(--line-ui);
+		stroke-opacity: 0.45;
+		stroke-width: 1;
+		stroke-dasharray: 3 5;
+	}
+
+	.annotation {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		fill: var(--ink-3);
 	}
 
 	.edge {
@@ -309,5 +427,24 @@
 		font-family: var(--font-mono);
 		font-size: 11px;
 		fill: var(--ink-2);
+	}
+
+	.diagram.detailed.pome .lbl {
+		font-size: 14px;
+	}
+
+	.diagram.detailed.pome .sub,
+	.diagram.detailed.pome .annotation {
+		font-size: 12px;
+	}
+
+	@media (max-width: 700px) {
+		.diagram.detailed {
+			min-width: 680px;
+		}
+
+		.diagram.detailed.pome {
+			min-width: 720px;
+		}
 	}
 </style>

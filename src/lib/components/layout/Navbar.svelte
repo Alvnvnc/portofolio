@@ -244,9 +244,10 @@
 		}
 
 		/* separuh kanan mulai di garis tengah: tautan pad 20px, lalu sel Resume 200px */
-		.links,
-
 		.links {
+			display: flex;
+			align-items: center;
+			gap: 8px;
 			padding-left: 20px;
 		}
 

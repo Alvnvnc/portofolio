@@ -80,6 +80,16 @@
 	<div class="c window" aria-hidden="true"></div>
 	<div class="c solid">
 		<h2 id="metrics-head" class="mono kicker">Verified</h2>
+		<p class="metric-note">
+			Numbers below come from live systems, checked on
+			<span class="mono">{personalInfo.lastVerified}</span>. Nothing here is projected or
+			estimated.
+		</p>
+		<ul class="metric-roles">
+			{#each ['Backend', 'Release', 'IoT'] as role (role)}
+				<li class="mono">{role}</li>
+			{/each}
+		</ul>
 	</div>
 	<div class="c accent">
 		<ul class="metric-list">
@@ -204,6 +214,11 @@
 	<div class="c dark role-cta">
 		<p class="mono kicker">Full history</p>
 		<p class="role-title">Every role, every contract, in one document.</p>
+		<ul class="role-cta-list">
+			{#each roles as r (r.id)}
+				<li class="mono">{r.period.start}–{r.period.end} · {r.position}</li>
+			{/each}
+		</ul>
 		<a class="cta mono" href="/resume">
 			<span>Open the resume</span>
 			<span aria-hidden="true">&#8594;</span>
@@ -590,6 +605,46 @@
 		color: var(--ink-2);
 	}
 
+	.metric-note {
+		margin: 14px 0 0;
+		max-width: 32ch;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.metric-roles {
+		margin: 20px 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.metric-roles li {
+		border: 1px solid var(--rule);
+		padding: 4px 10px;
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.role-cta-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.role-cta-list li {
+		font-size: 0.68rem;
+		line-height: 1.4;
+		color: #b9b9b9;
+	}
+
 	.skill-list,
 	.findings,
 	.creds {
@@ -779,9 +834,10 @@
 	@media (min-width: 900px) {
 		.band {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
-			/* Tinggi minimum per section, dari ukur referensi (diskala 0.93):
-			   intro 910, metrics 930, standards 1607, who 1326, roles 1098, team 696. */
-			grid-auto-rows: minmax(0, 1fr);
+			/* `auto`, BUKAN minmax(0,1fr): 1fr memaksa semua baris sama tinggi,
+			   sehingga sel yang isinya sedikit melar jadi ruang kosong raksasa.
+			   Tinggi harus mengikuti isi. */
+			grid-auto-rows: auto;
 		}
 
 		/* Penempatan eksplisit: setiap band mengisi penuh 4 kolom, tanpa slot hampa. */

@@ -318,7 +318,10 @@
 		display: grid;
 		grid-template-columns: 1fr;
 		gap: 1px;
-		background: var(--rule);
+		/* Grey, bukan --rule (#232323): kolom sticky lebih pendek dari barisnya,
+		   jadi sisa ruang menampilkan latar induk. Dengan rule, sisa itu jadi
+		   blok hitam besar. Grey sesuai warna kolom kiri referensi. */
+		background: var(--grey-cell);
 		border-top: 1px solid var(--rule);
 		border-bottom: 1px solid var(--rule);
 		/* Penting: tanpa tinggi otomatis, kolom kiri tidak punya ruang menempel. */

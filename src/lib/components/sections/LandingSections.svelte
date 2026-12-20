@@ -265,9 +265,9 @@
 		display: grid;
 		grid-template-columns: 1fr;
 		gap: 1px;
-		/* WAJIB transparan. Sebelumnya di sini `var(--rule)` (#232323), sehingga
-		   sel .window yang transparan menampilkan latar band yang gelap — bukan
-		   kanvas 3D di belakangnya. Itu sebabnya jendela tampak kotak hitam. */
+		/* WAJIB transparan. Dengan `var(--rule)` (#232323), sel .window yang
+		   transparan menampilkan latar gelap band, bukan kanvas 3D di belakang —
+		   itu yang membuat jendela tampak kotak hitam. */
 		background: transparent;
 		border-bottom: 1px solid var(--rule);
 		align-items: stretch;
@@ -936,6 +936,15 @@
 		   Padding baris yang membuat kolom kanan cukup panjang untuk sticky. */
 		.standards {
 			align-items: start;
+			/* Kolom kiri sticky lebih pendek dari baris; beri latar grey supaya
+			   sisa ruang tidak menampilkan kanvas gelap. */
+			background-image: linear-gradient(
+				to right,
+				var(--grey-cell) 0,
+				var(--grey-cell) calc(50% - 0.5px),
+				transparent calc(50% - 0.5px),
+				transparent 100%
+			);
 		}
 
 		/* Jangan paksa 100svh: tinggi alami lebih pendek dari induknya, jadi
